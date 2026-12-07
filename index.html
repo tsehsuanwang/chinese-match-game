@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chinese Match Game</title>
-<meta name="claude:search" content="A matching game for children learning to read simplified Chinese. Players tap a Chinese color, animal or sport word and then the matching cartoon picture, hear the word read in Mandarin, and earn a star. Bright, large buttons for phones, tablets and computers.">
+<meta name="claude:search" content="Flash cards and a matching game for children learning to read simplified Chinese. Players tap a Chinese color, animal or sport word and then the matching cartoon picture, hear the word read in Mandarin, and earn a star. Bright, large buttons for phones, tablets and computers.">
 <style>
   /* One bright light theme so paint colors always look the same. Layout: one full screen, words left, pictures right. */
   :root {
@@ -37,14 +37,29 @@
   button:focus-visible { outline: 4px solid var(--ink); outline-offset: 2px; }
   svg { display: block; }
 
-  .themes { flex: 1; min-height: 0; display: grid; gap: 14px; grid-template-rows: repeat(3, minmax(0, 1fr)); }
-  .theme { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 0; padding: 8px; }
-  .theme svg { flex: 1; min-height: 0; width: 100%; max-height: 120px; }
-  .theme b { font-size: clamp(22px, 4.5vh, 34px); }
-  @media (orientation: landscape) {
-    .themes { grid-template-rows: minmax(0, 320px); grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: center; }
-    .theme svg { max-height: 180px; }
-  }
+  #home { gap: 16px; }
+  .group { flex: 1; min-height: 0; max-height: 300px; display: flex; flex-direction: column; gap: 8px; }
+  #home { justify-content: center; }
+  .group h2 { display: flex; align-items: center; gap: 8px; font-size: 22px; }
+  .themes { flex: 1; min-height: 0; display: grid; gap: 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+  .theme { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 0; padding: 8px; overflow: hidden; }
+  .theme svg { flex: 1; min-height: 0; width: 100%; max-height: 110px; }
+  .theme b { font-size: clamp(20px, 4vh, 32px); }
+
+  .stage { flex: 1; min-height: 0; display: flex; align-items: center; gap: 8px; }
+  .side-arrow { flex: none; width: 48px; height: 72px; display: flex; align-items: center; justify-content: center; }
+  .card { flex: 1; min-width: 0; height: 100%; max-height: 520px; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 14px; background: var(--card); border: 3px solid var(--edge); border-radius: 24px; }
+  .face { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .face svg { width: 100%; height: 100%; }
+  .face span { white-space: nowrap; line-height: 1.4; font-weight: 700; }
+  .face .vowel { color: #d6202a; }
+  .card .nav { flex: none; min-width: 120px; min-height: 60px; font-size: 20px; }
+  .dots { display: flex; justify-content: center; gap: 12px; }
+  .dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--edge); }
+  .dots i.on { background: var(--ink); }
+  .word-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .word-nav .nav { min-height: 60px; padding: 8px; font-size: clamp(15px, 4.4vw, 20px); }
+  button:disabled { opacity: .35; cursor: default; }
 
   .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .nav { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 16px; font-size: 18px; font-weight: 600; min-height: 48px; }
@@ -74,8 +89,27 @@
 </head>
 <body>
 <main>
-  <section id="home" aria-label="Choose a theme">
-    <div class="themes">
+  <section id="home" aria-label="Choose an activity">
+    <div class="group">
+      <h2><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/></svg>Flash cards</h2>
+      <div class="themes">
+      <button type="button" class="theme" id="cards-colors">
+        <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="38" cy="34" r="24" fill="#e0302f"/><circle cx="66" cy="50" r="24" fill="#2670d9"/><circle cx="86" cy="30" r="22" fill="#f6c700"/></svg>
+        <b lang="zh-CN">颜色</b>
+      </button>
+      <button type="button" class="theme" id="cards-animals">
+        <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="36" cy="22" r="13" fill="#ba7517"/><circle cx="84" cy="22" r="13" fill="#ba7517"/><circle cx="60" cy="44" r="32" fill="#ef9f27"/><circle cx="48" cy="37" r="4" fill="#222"/><circle cx="72" cy="37" r="4" fill="#222"/><ellipse cx="60" cy="56" rx="14" ry="11" fill="#faeeda"/><circle cx="60" cy="51" r="5" fill="#222"/></svg>
+        <b lang="zh-CN">动物</b>
+      </button>
+      <button type="button" class="theme" id="cards-sports">
+        <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="60" cy="40" r="34" fill="#fff" stroke="#222" stroke-width="3"/><path d="M60 27L73 36L68 51H52L47 36Z" fill="#222"/><path d="M60 27V7M73 36L92 30M68 51L80 67M52 51L40 67M47 36L28 30" stroke="#222" stroke-width="3" fill="none"/></svg>
+        <b lang="zh-CN">运动</b>
+      </button>
+      </div>
+    </div>
+    <div class="group">
+      <h2><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10a5 5 0 0 1 5 5l-1 5c-1 3-3 2-5-1H8c-2 3-4 4-5 1l-1-5a5 5 0 0 1 5-5zM7 10v4M5 12h4M16 11h.01M18 13h.01"/></svg>Games</h2>
+      <div class="themes">
       <button type="button" class="theme" id="theme-colors">
         <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="38" cy="34" r="24" fill="#e0302f"/><circle cx="66" cy="50" r="24" fill="#2670d9"/><circle cx="86" cy="30" r="22" fill="#f6c700"/></svg>
         <b lang="zh-CN">颜色</b>
@@ -88,6 +122,7 @@
         <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="60" cy="40" r="34" fill="#fff" stroke="#222" stroke-width="3"/><path d="M60 27L73 36L68 51H52L47 36Z" fill="#222"/><path d="M60 27V7M73 36L92 30M68 51L80 67M52 51L40 67M47 36L28 30" stroke="#222" stroke-width="3" fill="none"/></svg>
         <b lang="zh-CN">运动</b>
       </button>
+      </div>
     </div>
   </section>
 
@@ -101,7 +136,28 @@
       <div class="col" id="pictures"></div>
       <svg class="lines" id="lines" aria-hidden="true"></svg>
     </div>
-    <p class="note" id="novoice" hidden>No Chinese voice was found on this device, so the words may be silent.</p>
+    <p class="note novoice" hidden>No Chinese voice was found on this device, so the words may be silent.</p>
+  </section>
+
+  <section id="cards" aria-label="Flash cards" hidden>
+    <div class="bar">
+      <button type="button" class="nav" data-go="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11L12 3l9 8M6 9v11h12V9"/></svg>Home</button>
+      <span class="count" id="card-count" aria-live="polite"></span>
+    </div>
+    <div class="stage">
+      <button type="button" class="side-arrow" id="side-back" aria-label="Previous side"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="card">
+        <div class="face" id="face"></div>
+        <button type="button" class="nav primary" id="listen"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg><span id="listen-label"></span></button>
+      </div>
+      <button type="button" class="side-arrow" id="side-next" aria-label="Next side"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="word-nav">
+      <button type="button" class="nav" id="word-back">&larr; Previous word</button>
+      <button type="button" class="nav" id="word-next">Next word &rarr;</button>
+    </div>
+    <p class="note novoice" hidden>No Chinese voice was found on this device, so the words may be silent.</p>
   </section>
 
   <section id="finish" aria-label="Round finished" hidden>
@@ -144,19 +200,19 @@ function chineseVoice() {
   const norm = v => v.lang.replace("_", "-").toLowerCase();
   return voices.find(v => norm(v) === "zh-cn" && v.localService) || voices.find(v => norm(v) === "zh-cn");
 }
-function say(text, queue) {
+function say(text, queue, rate = 0.8) {
   if (!synth) return;
   if (!queue) synth.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = "zh-CN";
-  u.rate = 0.8;
+  u.rate = rate;
   const v = chineseVoice();
   if (v) u.voice = v;
   synth.speak(u);
 }
 function checkVoice() {
   const none = !synth || (synth.getVoices().length > 0 && !chineseVoice());
-  $("novoice").hidden = !none;
+  document.querySelectorAll(".novoice").forEach(n => { n.hidden = !none; });
 }
 if (synth) synth.onvoiceschanged = checkVoice;
 
@@ -188,11 +244,13 @@ function pickRound() {
   return chosen;
 }
 
+let splatCount = 0;
 function splat(c) {
   let defs = "", fill = c.fill, sparkles = "";
+  const gradient = "m-" + c.id + "-" + (++splatCount);
   if (c.metal) {
-    defs = `<defs><linearGradient id="m-${c.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.metal[0]}"/><stop offset=".45" stop-color="${c.metal[1]}"/><stop offset=".65" stop-color="${c.metal[0]}"/><stop offset="1" stop-color="${c.metal[2]}"/></linearGradient></defs>`;
-    fill = `url(#m-${c.id})`;
+    defs = `<defs><linearGradient id="${gradient}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.metal[0]}"/><stop offset=".45" stop-color="${c.metal[1]}"/><stop offset=".65" stop-color="${c.metal[0]}"/><stop offset="1" stop-color="${c.metal[2]}"/></linearGradient></defs>`;
+    fill = `url(#${gradient})`;
     const spark = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0-10L2.5-2.5L10 0L2.5 2.5L0 10L-2.5 2.5L-10 0L-2.5-2.5Z" fill="#fff" stroke="#14213d" stroke-width="1"/>`;
     sparkles = spark(40, 32, 1.1) + spark(88, 54, .8) + spark(94, 20, .6);
   }
@@ -416,7 +474,7 @@ let theme = THEMES.colors;
 
 function show(name) {
   clearTimeout(finishTimer);
-  ["home", "game", "finish"].forEach(id => { $(id).hidden = id !== name; });
+  ["home", "game", "cards", "finish"].forEach(id => { $(id).hidden = id !== name; });
   if (name === "home" && synth) synth.cancel();
 }
 
@@ -517,6 +575,79 @@ function drawLines() {
     return line;
   }));
 }
+
+// Flash cards. Each word has three sides: 0 characters, 1 picture, 2 pinyin.
+let deck = [], cardIndex = 0, side = 0;
+
+function startCards() {
+  deck = shuffle(theme.words);
+  cardIndex = 0;
+  side = 0;
+  show("cards");
+  showCard();
+  checkVoice();
+}
+
+function showCard() {
+  const word = deck[cardIndex];
+  if (synth) synth.cancel();
+  const face = $("face");
+  if (side === 1) {
+    face.innerHTML = theme.draw(word);
+  } else {
+    const text = document.createElement("span");
+    text.lang = side === 0 ? "zh-CN" : "zh-Latn";
+    if (side === 0) text.textContent = word.zh;
+    else text.append(...colorVowels(word.py));
+    face.replaceChildren(text);
+    fitText();
+  }
+  $("listen-label").textContent = side === 2 ? "Slow" : "";
+  $("listen").setAttribute("aria-label", side === 2 ? "Play slowly" : "Play sound");
+  $("card-count").textContent = (cardIndex + 1) + " / " + deck.length;
+  [...$("dots").children].forEach((dot, i) => dot.classList.toggle("on", i === side));
+  $("side-back").disabled = side === 0;
+  $("side-next").disabled = side === 2;
+  $("word-back").disabled = cardIndex === 0;
+  $("word-next").disabled = cardIndex === deck.length - 1;
+}
+
+// Splits pinyin so the vowels, with or without tone marks, can be shown in red.
+function colorVowels(pinyin) {
+  return pinyin.normalize("NFC").split(/([aāáǎàeēéěèiīíǐìoōóǒòuūúǔùüǖǘǚǜ]+)/).map((part, i) => {
+    if (i % 2 === 0) return part;
+    const vowel = document.createElement("span");
+    vowel.className = "vowel";
+    vowel.textContent = part;
+    return vowel;
+  });
+}
+
+// Makes characters or pinyin as large as possible while staying on one line.
+function fitText() {
+  const face = $("face"), text = face.querySelector("span");
+  if (!text || !face.clientWidth) return;
+  text.style.fontSize = "100px";
+  const largest = side === 0 ? 180 : 110;
+  const size = Math.min(largest, 100 * (face.clientWidth - 8) / text.offsetWidth, face.clientHeight / 1.5);
+  text.style.fontSize = Math.floor(size) + "px";
+}
+
+function turn(step) { side = Math.max(0, Math.min(2, side + step)); showCard(); }
+function move(step) {
+  cardIndex = Math.max(0, Math.min(deck.length - 1, cardIndex + step));
+  side = 0;
+  showCard();
+}
+
+new ResizeObserver(fitText).observe($("face"));
+$("side-back").addEventListener("click", () => turn(-1));
+$("side-next").addEventListener("click", () => turn(1));
+$("word-back").addEventListener("click", () => move(-1));
+$("word-next").addEventListener("click", () => move(1));
+// The whole word is spoken in one go, so the voice keeps its natural tone changes.
+$("listen").addEventListener("click", () => say(deck[cardIndex].zh, false, side === 2 ? 0.3 : 0.8));
+Object.keys(THEMES).forEach(name => $("cards-" + name).addEventListener("click", () => { theme = THEMES[name]; startCards(); }));
 
 new ResizeObserver(drawLines).observe($("board"));
 Object.keys(THEMES).forEach(name => $("theme-" + name).addEventListener("click", () => { theme = THEMES[name]; startRound(); }));
