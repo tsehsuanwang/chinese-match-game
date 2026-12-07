@@ -77,7 +77,6 @@
   @keyframes wiggle { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
   .lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .lines line { stroke: var(--good); stroke-width: 6; stroke-linecap: round; }
-  .note { font-size: 14px; text-align: center; }
 
   #finish { align-items: center; justify-content: center; text-align: center; }
   #finish .star { width: min(60vw, 34vh, 260px); animation: pop .6s ease-out; }
@@ -137,7 +136,6 @@
       <div class="col" id="pictures"></div>
       <svg class="lines" id="lines" aria-hidden="true"></svg>
     </div>
-    <p class="note novoice" hidden>No Chinese voice was found on this device, so the words may be silent.</p>
   </section>
 
   <section id="cards" aria-label="Flash cards" hidden>
@@ -158,7 +156,6 @@
       <button type="button" class="nav" id="word-back">&larr; Previous word</button>
       <button type="button" class="nav" id="word-next">Next word &rarr;</button>
     </div>
-    <p class="note novoice" hidden>No Chinese voice was found on this device, so the words may be silent.</p>
   </section>
 
   <section id="finish" aria-label="Round finished" hidden>
@@ -211,12 +208,6 @@ function say(text, queue, rate = 0.8) {
   if (v) u.voice = v;
   synth.speak(u);
 }
-function checkVoice() {
-  const none = !synth || (synth.getVoices().length > 0 && !chineseVoice());
-  document.querySelectorAll(".novoice").forEach(n => { n.hidden = !none; });
-}
-if (synth) synth.onvoiceschanged = checkVoice;
-
 function shuffle(list) {
   const a = list.slice();
   for (let i = a.length - 1; i > 0; i--) {
@@ -511,7 +502,6 @@ function startRound() {
   $("lines").replaceChildren();
   updateCount();
   show("game");
-  checkVoice();
 }
 
 function updateCount() { $("count").textContent = matched.length + " / " + round.length; }
@@ -519,7 +509,7 @@ function updateCount() { $("count").textContent = matched.length + " / " + round
 function tap(tile) {
   if (tile.classList.contains("done")) return;
   const word = round.find(w => w.id === tile.dataset.id);
-  if (tile.dataset.kind === "word") say(word.zh);
+  if (tile.dataset.kind === "word") playWord(word);
 
   if (!picked || picked.dataset.kind === tile.dataset.kind) {
     if (picked) picked.classList.remove("picked");
@@ -560,7 +550,12 @@ function tap(tile) {
   drawLines();
   updateCount();
   if (matched.length === round.length) {
-    finishTimer = setTimeout(() => { show("finish"); say("太棒了", true); }, 1100);
+    finishTimer = setTimeout(() => {
+      show("finish");
+      // Let the last word finish before the cheer, so the two do not overlap.
+      const wait = player.paused ? 0 : (player.duration - player.currentTime) * 1000 || 0;
+      finishTimer = setTimeout(() => say("太棒了", true), wait);
+    }, 1100);
   }
 }
 
@@ -586,7 +581,6 @@ function startCards() {
   side = 0;
   show("cards");
   showCard();
-  checkVoice();
 }
 
 function showCard() {
@@ -614,9 +608,17 @@ function showCard() {
   $("word-next").disabled = cardIndex === deck.length - 1;
 }
 
-// Spelled-out pinyin recorded by a parent, for the pinyin side.
+// Recordings by a parent: "words" says each word, "pinyin" spells it out.
+// The computer voice is used only if a recording cannot play.
 const player = new Audio();
 function stopRecording() { player.pause(); }
+function playWord(word, kind = "words") {
+  stopRecording();
+  if (synth) synth.cancel();
+  const themeName = Object.keys(THEMES).find(name => THEMES[name] === theme);
+  player.src = "audio/" + kind + "/" + themeName + "-" + word.id + ".wav";
+  player.play().catch(error => { if (error.name !== "AbortError") say(word.zh); });
+}
 
 // Pinyin colors: black = initial, red = final (韵母), blue = the ㄧ ㄨ ㄩ sounds,
 // however they are spelled (i, u, ü, y, w). Returns one letter per character: k, r or b.
@@ -677,16 +679,7 @@ $("side-back").addEventListener("click", () => turn(-1));
 $("side-next").addEventListener("click", () => turn(1));
 $("word-back").addEventListener("click", () => move(-1));
 $("word-next").addEventListener("click", () => move(1));
-// The pinyin side plays the recording. The computer voice is used if a recording cannot play.
-$("listen").addEventListener("click", () => {
-  const word = deck[cardIndex];
-  stopRecording();
-  if (side !== 2) return say(word.zh);
-  if (synth) synth.cancel();
-  const themeName = Object.keys(THEMES).find(name => THEMES[name] === theme);
-  player.src = "audio/pinyin/" + themeName + "-" + word.id + ".wav";
-  player.play().catch(error => { if (error.name !== "AbortError") say(word.zh, false, 0.3); });
-});
+$("listen").addEventListener("click", () => playWord(deck[cardIndex], side === 2 ? "pinyin" : "words"));
 Object.keys(THEMES).forEach(name => $("cards-" + name).addEventListener("click", () => { theme = THEMES[name]; startCards(); }));
 
 new ResizeObserver(drawLines).observe($("board"));
