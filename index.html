@@ -52,7 +52,8 @@
   .face { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
   .face svg { width: 100%; height: 100%; }
   .face span { white-space: nowrap; line-height: 1.4; font-weight: 700; }
-  .face .vowel { color: #d6202a; }
+  .face .final { color: #d6202a; }
+  .face .glide { color: #1565d8; }
   .card .nav { flex: none; min-width: 120px; min-height: 60px; font-size: 20px; }
   .dots { display: flex; justify-content: center; gap: 12px; }
   .dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--edge); }
@@ -599,7 +600,7 @@ function showCard() {
     const text = document.createElement("span");
     text.lang = side === 0 ? "zh-CN" : "zh-Latn";
     if (side === 0) text.textContent = word.zh;
-    else text.append(...colorVowels(word.py));
+    else text.append(...colorPinyin(word.py));
     face.replaceChildren(text);
     fitText();
   }
@@ -617,15 +618,41 @@ function showCard() {
 const player = new Audio();
 function stopRecording() { player.pause(); }
 
-// Splits pinyin so the vowels, with or without tone marks, can be shown in red.
-function colorVowels(pinyin) {
-  return pinyin.normalize("NFC").split(/([aāáǎàeēéěèiīíǐìoōóǒòuūúǔùüǖǘǚǜ]+)/).map((part, i) => {
-    if (i % 2 === 0) return part;
-    const vowel = document.createElement("span");
-    vowel.className = "vowel";
-    vowel.textContent = part;
-    return vowel;
+// Pinyin colors: black = initial, red = final (韵母), blue = the ㄧ ㄨ ㄩ sounds,
+// however they are spelled (i, u, ü, y, w). Returns one letter per character: k, r or b.
+const WHOLE_BLACK = ["zhi", "chi", "shi", "ri", "zi", "ci", "si"];
+function syllableColors(syllable) {
+  // Remove tone marks but keep the two dots of ü.
+  const plain = syllable.normalize("NFD").replace(/[\u0300\u0301\u0304\u030c]/g, "").normalize("NFC");
+  const n = plain.length;
+  if (WHOLE_BLACK.includes(plain)) return "k".repeat(n);
+  if (plain[0] === "y") {
+    const blue = plain[1] === "i" || plain[1] === "u" ? 2 : 1;
+    return "b".repeat(blue) + "r".repeat(n - blue);
+  }
+  if (plain[0] === "w") return plain === "wu" ? "bb" : "b" + "r".repeat(n - 1);
+  const initial = (plain.match(/^(zh|ch|sh|[bpmfdtnlgkhjqxrzcs])/) || [""])[0].length;
+  const final = plain.slice(initial);
+  const finalColors = "iuü".includes(final[0]) ? "b" + "r".repeat(final.length - 1) : "r".repeat(final.length);
+  return "k".repeat(initial) + finalColors;
+}
+
+function colorPinyin(pinyin) {
+  const parts = [];
+  pinyin.normalize("NFC").split(" ").forEach((syllable, index) => {
+    if (index) parts.push(" ");
+    const colors = syllableColors(syllable);
+    // Group neighbouring letters of the same color.
+    for (let start = 0, i = 1; i <= syllable.length; i++) {
+      if (i < syllable.length && colors[i] === colors[start]) continue;
+      const piece = document.createElement("span");
+      piece.className = { k: "initial", r: "final", b: "glide" }[colors[start]];
+      piece.textContent = syllable.slice(start, i);
+      parts.push(piece);
+      start = i;
+    }
   });
+  return parts;
 }
 
 // Makes characters or pinyin as large as possible while staying on one line.
