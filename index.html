@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chinese Match Game</title>
+<meta name="claude:search" content="A matching game for children learning to read simplified Chinese. Players tap a Chinese color, animal or sport word and then the matching cartoon picture, hear the word read in Mandarin, and earn a star. Bright, large buttons for phones, tablets and computers.">
+<style>
+  /* One bright light theme so paint colors always look the same. Layout: one full screen, words left, pictures right. */
+  :root {
+    color-scheme: light;
+    --paper: #f3f8ff;
+    --card: #ffffff;
+    --ink: #14213d;
+    --edge: #c9d8ee;
+    --pick: #1f6fe5;
+    --pick-soft: #dceaff;
+    --good: #2f9e44;
+    --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--paper); color: var(--ink); font-family: var(--font);
+    -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+  }
+  main {
+    height: 100%; max-width: 760px; margin: 0 auto;
+    padding: calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+  }
+  section { height: 100%; display: flex; flex-direction: column; gap: 12px; }
+  [hidden] { display: none !important; }
+  button {
+    font: inherit; color: inherit; cursor: pointer; touch-action: manipulation;
+    background: var(--card); border: 3px solid var(--edge); border-radius: 18px;
+  }
+  button:focus-visible { outline: 4px solid var(--ink); outline-offset: 2px; }
+  svg { display: block; }
+
+  .themes { flex: 1; min-height: 0; display: grid; gap: 14px; grid-template-rows: repeat(3, minmax(0, 1fr)); }
+  .theme { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 0; padding: 8px; }
+  .theme svg { flex: 1; min-height: 0; width: 100%; max-height: 120px; }
+  .theme b { font-size: clamp(22px, 4.5vh, 34px); }
+  @media (orientation: landscape) {
+    .themes { grid-template-rows: minmax(0, 320px); grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: center; }
+    .theme svg { max-height: 180px; }
+  }
+
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .nav { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 16px; font-size: 18px; font-weight: 600; min-height: 48px; }
+  .count { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .board { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(36px, 12vw, 160px); }
+  .col { display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 12px; min-height: 0; }
+  .tile { display: flex; align-items: center; justify-content: center; min-height: 0; padding: 6px; }
+  .word { font-size: clamp(26px, min(9vw, 7vh), 60px); font-weight: 700; white-space: nowrap; }
+  .word.long { font-size: clamp(20px, min(6.2vw, 6vh), 48px); }
+  .tile svg { width: 100%; height: 100%; }
+  .tile.picked { border-color: var(--pick); background: var(--pick-soft); box-shadow: 0 0 0 3px var(--pick); }
+  .tile.done { border-color: var(--good); cursor: default; }
+  .tile.wrong { animation: wiggle .45s; border-color: #e8590c; }
+  @keyframes wiggle { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+  .lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .lines line { stroke: var(--good); stroke-width: 6; stroke-linecap: round; }
+  .note { font-size: 14px; text-align: center; }
+
+  #finish { align-items: center; justify-content: center; text-align: center; }
+  #finish .star { width: min(60vw, 34vh, 260px); animation: pop .6s ease-out; }
+  @keyframes pop { from { transform: scale(.4) rotate(-30deg); } 70% { transform: scale(1.12); } }
+  #finish h2 { font-size: clamp(36px, 8vh, 60px); }
+  #finish .nav { width: min(100%, 320px); min-height: 64px; font-size: 22px; }
+  .primary { background: var(--pick); border-color: var(--pick); color: #fff; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <section id="home" aria-label="Choose a theme">
+    <div class="themes">
+      <button type="button" class="theme" id="theme-colors">
+        <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="38" cy="34" r="24" fill="#e0302f"/><circle cx="66" cy="50" r="24" fill="#2670d9"/><circle cx="86" cy="30" r="22" fill="#f6c700"/></svg>
+        <b lang="zh-CN">颜色</b>
+      </button>
+      <button type="button" class="theme" id="theme-animals">
+        <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="36" cy="22" r="13" fill="#ba7517"/><circle cx="84" cy="22" r="13" fill="#ba7517"/><circle cx="60" cy="44" r="32" fill="#ef9f27"/><circle cx="48" cy="37" r="4" fill="#222"/><circle cx="72" cy="37" r="4" fill="#222"/><ellipse cx="60" cy="56" rx="14" ry="11" fill="#faeeda"/><circle cx="60" cy="51" r="5" fill="#222"/></svg>
+        <b lang="zh-CN">动物</b>
+      </button>
+      <button type="button" class="theme" id="theme-sports">
+        <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="60" cy="40" r="34" fill="#fff" stroke="#222" stroke-width="3"/><path d="M60 27L73 36L68 51H52L47 36Z" fill="#222"/><path d="M60 27V7M73 36L92 30M68 51L80 67M52 51L40 67M47 36L28 30" stroke="#222" stroke-width="3" fill="none"/></svg>
+        <b lang="zh-CN">运动</b>
+      </button>
+    </div>
+  </section>
+
+  <section id="game" aria-label="Matching game" hidden>
+    <div class="bar">
+      <button type="button" class="nav" data-go="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11L12 3l9 8M6 9v11h12V9"/></svg>Home</button>
+      <span class="count" id="count" aria-live="polite"></span>
+    </div>
+    <div class="board" id="board">
+      <div class="col" id="words"></div>
+      <div class="col" id="pictures"></div>
+      <svg class="lines" id="lines" aria-hidden="true"></svg>
+    </div>
+    <p class="note" id="novoice" hidden>No Chinese voice was found on this device, so the words may be silent.</p>
+  </section>
+
+  <section id="finish" aria-label="Round finished" hidden>
+    <svg class="star" viewBox="0 0 100 96" aria-hidden="true"><path d="M50 3L62 34L96 36L70 58L79 92L50 73L21 92L30 58L4 36L38 34Z" fill="#f6b800" stroke="#c98a00" stroke-width="3" stroke-linejoin="round"/></svg>
+    <h2 lang="zh-CN">太棒了！</h2>
+    <button type="button" class="nav primary" id="again"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 9a8 8 0 1 0 1 5M20 3v6h-6"/></svg>Play again</button>
+    <button type="button" class="nav" data-go="home"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11L12 3l9 8M6 9v11h12V9"/></svg>Home</button>
+  </section>
+</main>
+
+<script>
+// pinyin is stored for a later pinyin switch.
+const COLORS = [
+  { id: "red", zh: "红色", py: "hóng sè", fill: "#e0302f" },
+  { id: "yellow", zh: "黄色", py: "huáng sè", fill: "#ffe115" },
+  { id: "blue", zh: "蓝色", py: "lán sè", fill: "#1d6fe0" },
+  { id: "green", zh: "绿色", py: "lǜ sè", fill: "#27a343" },
+  { id: "black", zh: "黑色", py: "hēi sè", fill: "#151515" },
+  { id: "white", zh: "白色", py: "bái sè", fill: "#ffffff" },
+  { id: "purple", zh: "紫色", py: "zǐ sè", fill: "#8b3fc4" },
+  { id: "orange", zh: "橙色", py: "chéng sè", fill: "#ff8514" },
+  { id: "gray", zh: "灰色", py: "huī sè", fill: "#8d9095" },
+  { id: "gold", zh: "金色", py: "jīn sè", metal: ["#fff1a8", "#d9a300", "#a87400"] },
+  { id: "silver", zh: "银色", py: "yín sè", metal: ["#ffffff", "#c3cad3", "#8e97a3"] },
+  { id: "brown", zh: "咖啡色", py: "kā fēi sè", fill: "#7a4a24" }
+];
+const PAIRS = 4;
+const STORE = "match-game-misses";
+
+const $ = id => document.getElementById(id);
+let misses = {};
+try { misses = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) {}
+function saveMisses() { try { localStorage.setItem(STORE, JSON.stringify(misses)); } catch (e) {} }
+
+let round = [], picked = null, matched = [], missedNow = new Set(), lastIds = [], finishTimer = 0;
+
+const synth = window.speechSynthesis;
+function chineseVoice() {
+  const voices = synth ? synth.getVoices() : [];
+  const norm = v => v.lang.replace("_", "-").toLowerCase();
+  return voices.find(v => norm(v) === "zh-cn" && v.localService) || voices.find(v => norm(v) === "zh-cn");
+}
+function say(text, queue) {
+  if (!synth) return;
+  if (!queue) synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "zh-CN";
+  u.rate = 0.8;
+  const v = chineseVoice();
+  if (v) u.voice = v;
+  synth.speak(u);
+}
+function checkVoice() {
+  const none = !synth || (synth.getVoices().length > 0 && !chineseVoice());
+  $("novoice").hidden = !none;
+}
+if (synth) synth.onvoiceschanged = checkVoice;
+
+function shuffle(list) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Words missed before are more likely to be drawn; words from the last round are less likely.
+function pickRound() {
+  let pool = theme.words.slice();
+  const chosen = [];
+  while (chosen.length < PAIRS && pool.length) {
+    const weights = pool.map(w => (1 + 2 * (misses[w.id] || 0)) * (lastIds.includes(w.id) ? 0.35 : 1));
+    let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+    let i = 0;
+    while (i < pool.length - 1 && (r -= weights[i]) > 0) i++;
+    const word = pool[i];
+    chosen.push(word);
+    const banned = [word.id];
+    theme.lookAlike.forEach(pair => { if (pair.includes(word.id)) banned.push(...pair); });
+    pool = pool.filter(w => !banned.includes(w.id));
+  }
+  lastIds = chosen.map(w => w.id);
+  return chosen;
+}
+
+function splat(c) {
+  let defs = "", fill = c.fill, sparkles = "";
+  if (c.metal) {
+    defs = `<defs><linearGradient id="m-${c.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.metal[0]}"/><stop offset=".45" stop-color="${c.metal[1]}"/><stop offset=".65" stop-color="${c.metal[0]}"/><stop offset="1" stop-color="${c.metal[2]}"/></linearGradient></defs>`;
+    fill = `url(#m-${c.id})`;
+    const spark = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0-10L2.5-2.5L10 0L2.5 2.5L0 10L-2.5 2.5L-10 0L-2.5-2.5Z" fill="#fff" stroke="#14213d" stroke-width="1"/>`;
+    sparkles = spark(40, 32, 1.1) + spark(88, 54, .8) + spark(94, 20, .6);
+  }
+  const edge = c.id === "white" || c.metal ? ' stroke="#4a5568" stroke-width="2.5"' : "";
+  return `<svg viewBox="0 0 120 80" aria-hidden="true">${defs}<g fill="${fill}"${edge}><path d="M60 8C70 6 74 18 84 17S101 22 96 33S108 49 96 57S80 61 74 70S54 70 48 66S26 72 23 60S12 47 22 39S19 18 34 18S50 10 60 8Z"/><circle cx="108" cy="65" r="6"/><circle cx="13" cy="19" r="5"/><circle cx="108" cy="13" r="3.5"/></g>${sparkles}</svg>`;
+}
+
+// Simple cartoons, all on a 120 x 80 canvas.
+const INK = "#222";
+const eyes = (x1, x2, y, r = 3.2) => `<circle cx="${x1}" cy="${y}" r="${r}" fill="${INK}"/><circle cx="${x2}" cy="${y}" r="${r}" fill="${INK}"/>`;
+const line = (d, color = INK, width = 2.5) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const oval = (cx, cy, rx, ry, fill, extra = "") => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" ${extra}/>`;
+const shape = (d, fill, extra = "") => `<path d="${d}" fill="${fill}" ${extra}/>`;
+
+const ANIMALS = [
+  { id: "horse", zh: "马", py: "mǎ", art:
+      line("M32 40C18 40 16 52 18 66", "#4a2a12", 8) +
+      line("M40 50V74M52 52V74M68 52V74M78 50V74", "#a8642c", 7) +
+      oval(58, 45, 29, 16, "#a8642c") +
+      shape("M70 38L82 12L96 14L86 50Z", "#a8642c") +
+      shape("M84 8L104 18Q112 28 104 32L90 26L82 18Z", "#a8642c") +
+      shape("M86 10L88 0L94 11Z", "#a8642c") +
+      line("M82 10Q72 20 70 36", "#4a2a12", 7) + eyes(93, 93, 17, 2.5) },
+  { id: "cow", zh: "牛", py: "niú", art:
+      line("M40 20Q30 16 32 4M80 20Q90 16 88 4", "#d8a64a", 6) +
+      oval(29, 30, 13, 7, INK) + oval(91, 30, 13, 7, INK) +
+      oval(60, 40, 28, 32, "#fff", `stroke="${INK}" stroke-width="2.5"`) +
+      shape("M36 24Q46 10 56 14Q58 32 46 36Q36 36 36 24Z", INK) +
+      oval(60, 60, 25, 16, "#f4a6b4") + eyes(49, 71, 38) + eyes(51, 69, 60, 4) },
+  { id: "sheep", zh: "羊", py: "yáng", art:
+      line("M46 56V74M60 58V74M78 56V74", INK, 6) +
+      `<g fill="#fff" stroke="#8a8f98" stroke-width="2.5"><circle cx="46" cy="32" r="16"/><circle cx="66" cy="25" r="17"/><circle cx="85" cy="34" r="16"/><circle cx="82" cy="50" r="15"/><circle cx="62" cy="54" r="16"/><circle cx="46" cy="49" r="15"/></g>` +
+      oval(65, 40, 24, 18, "#fff") +
+      oval(23, 35, 9, 5, "#4b4038") + oval(48, 35, 9, 5, "#4b4038") + oval(35, 44, 14, 18, "#4b4038") +
+      `<circle cx="30" cy="39" r="3.5" fill="#fff"/><circle cx="40" cy="39" r="3.5" fill="#fff"/>` + eyes(30, 40, 39, 1.8) },
+  { id: "bird", zh: "鸟", py: "niǎo", art:
+      line("M54 62V74M68 62V74M48 75H57M62 75H71", "#e8800c", 3) +
+      shape("M34 38L8 24L14 46L32 52Z", "#1c7fc4") +
+      oval(54, 44, 28, 22, "#35a7e8") + `<circle cx="76" cy="28" r="18" fill="#35a7e8"/>` +
+      shape("M90 24L108 30L90 36Z", "#ffa51f") +
+      shape("M36 40Q56 32 68 46Q52 62 36 40Z", "#1c7fc4") + eyes(80, 80, 25) },
+  { id: "bug", zh: "虫", py: "chóng", art:
+      line("M86 32Q82 14 74 14M96 32Q100 14 108 14") + `<circle cx="74" cy="14" r="4" fill="${INK}"/><circle cx="108" cy="14" r="4" fill="${INK}"/>` +
+      line("M20 66V74M36 66V74M54 66V74M72 66V74M88 66V74") +
+      `<g fill="#6cc04a" stroke="#39802a" stroke-width="2.5"><circle cx="22" cy="54" r="13"/><circle cx="39" cy="50" r="14"/><circle cx="56" cy="55" r="14"/><circle cx="72" cy="52" r="15"/><circle cx="91" cy="46" r="18"/></g>` +
+      eyes(86, 99, 42) + line("M86 53Q92 59 99 53") },
+  { id: "dog", zh: "狗", py: "gǒu", art:
+      oval(60, 40, 28, 31, "#e3b071") +
+      shape("M38 14Q16 8 18 40Q22 56 34 46Z", "#8a5424") + shape("M82 14Q104 8 102 40Q98 56 86 46Z", "#8a5424") +
+      oval(60, 54, 18, 14, "#fbe8cc") + shape("M55 61Q60 80 66 61Z", "#f06b7d") +
+      eyes(49, 71, 34, 3.8) + oval(60, 48, 7, 5, INK) + line("M60 52V59M51 58Q55 63 60 59Q65 63 69 58") },
+  { id: "cat", zh: "猫", py: "māo", art:
+      shape("M34 36L32 4L56 20Z", "#9aa1ac") + shape("M86 36L88 4L64 20Z", "#9aa1ac") +
+      shape("M38 26L37 12L49 21Z", "#f4a6b4") + shape("M82 26L83 12L71 21Z", "#f4a6b4") +
+      oval(60, 46, 31, 28, "#9aa1ac") +
+      oval(48, 40, 6, 7, "#8fd14f") + oval(72, 40, 6, 7, "#8fd14f") + oval(48, 40, 2, 6, INK) + oval(72, 40, 2, 6, INK) +
+      shape("M55 50H65L60 56Z", "#e8718a") + line("M52 62Q56 65 60 57Q64 65 68 62") +
+      line("M40 52L14 47M40 58L16 62M80 52L106 47M80 58L104 62", INK, 1.8) },
+  { id: "rabbit", zh: "兔子", py: "tù zi", art:
+      `<g fill="#fff" stroke="#8a8f98" stroke-width="2.5">${oval(47, 21, 9, 20, "#fff")}${oval(73, 21, 9, 20, "#fff")}</g>` +
+      oval(47, 21, 4, 14, "#f4a6b4") + oval(73, 21, 4, 14, "#f4a6b4") +
+      oval(60, 54, 27, 23, "#fff", `stroke="#8a8f98" stroke-width="2.5"`) +
+      eyes(50, 70, 48) + shape("M55 56H65L60 61Z", "#e8718a") +
+      line("M52 65Q56 69 60 61Q64 69 68 65") + line("M42 59L24 56M42 64L26 68M78 59L96 56M78 64L94 68", "#8a8f98", 1.5) },
+  { id: "panda", zh: "熊猫", py: "xióng māo", art:
+      `<circle cx="36" cy="16" r="13" fill="${INK}"/><circle cx="84" cy="16" r="13" fill="${INK}"/>` +
+      oval(60, 43, 34, 33, "#fff", `stroke="${INK}" stroke-width="2.5"`) +
+      oval(46, 40, 9, 12, INK, `transform="rotate(35 46 40)"`) + oval(74, 40, 9, 12, INK, `transform="rotate(-35 74 40)"`) +
+      `<circle cx="48" cy="38" r="3" fill="#fff"/><circle cx="72" cy="38" r="3" fill="#fff"/>` +
+      oval(60, 55, 7, 5, INK) + line("M60 59V63M52 64Q56 69 60 63Q64 69 68 64") },
+  { id: "tiger", zh: "老虎", py: "lǎo hǔ", art:
+      `<circle cx="34" cy="18" r="12" fill="#f58a1f"/><circle cx="86" cy="18" r="12" fill="#f58a1f"/><circle cx="34" cy="18" r="5" fill="${INK}"/><circle cx="86" cy="18" r="5" fill="${INK}"/>` +
+      oval(60, 43, 35, 33, "#f58a1f") +
+      line("M60 12V25M48 14L51 23M72 14L69 23M27 38L40 41M28 52L40 50M93 38L80 41M92 52L80 50", INK, 4.5) +
+      oval(60, 59, 19, 14, "#fff") + eyes(48, 72, 36, 3.8) + shape("M53 51H67L60 58Z", INK) +
+      line("M60 57V62M51 63Q56 69 60 62Q64 69 69 63") },
+  { id: "fish", zh: "鱼", py: "yú", art:
+      shape("M32 40L8 18Q16 40 8 62Z", "#e8600c") + shape("M50 20Q66 2 80 20Z", "#e8600c") +
+      oval(62, 42, 38, 25, "#ff8c2a") + line("M78 22Q68 42 78 62", "#c24c00") +
+      line("M44 34Q52 42 44 50M58 34Q66 42 58 50", "#c24c00") +
+      `<circle cx="87" cy="36" r="6" fill="#fff"/><circle cx="88" cy="36" r="3" fill="${INK}"/>` + line("M99 49Q92 52 89 48") +
+      `<g fill="none" stroke="#35a7e8" stroke-width="2"><circle cx="108" cy="20" r="4"/><circle cx="112" cy="8" r="3"/></g>` },
+  { id: "snake", zh: "蛇", py: "shé", art:
+      line("M10 66Q26 80 42 64T72 60Q92 62 88 40Q86 28 88 24", "#4caf50", 13) +
+      line("M101 24H111L116 19M111 24L116 29", "#e0302f") +
+      oval(92, 23, 15, 12, "#4caf50") + `<circle cx="94" cy="19" r="4" fill="#fff"/><circle cx="95" cy="19" r="2" fill="${INK}"/>` +
+      `<g fill="#f6c700"><circle cx="24" cy="70" r="3"/><circle cx="48" cy="60" r="3"/><circle cx="70" cy="60" r="3"/><circle cx="89" cy="48" r="3"/></g>` },
+  { id: "elephant", zh: "大象", py: "dà xiàng", art:
+      oval(34, 32, 24, 28, "#8e9bb0") + oval(86, 32, 24, 28, "#8e9bb0") +
+      oval(34, 32, 14, 18, "#f4b8c4") + oval(86, 32, 14, 18, "#f4b8c4") +
+      oval(60, 32, 24, 27, "#aab6c9") +
+      line("M60 42V62Q60 74 76 70", "#aab6c9", 13) +
+      line("M47 52Q42 64 34 62M73 52Q76 58 82 58", "#fff", 5) + eyes(50, 70, 28) },
+  { id: "giraffe", zh: "长颈鹿", py: "cháng jǐng lù", art:
+      shape("M44 80L52 26H70L66 80Z", "#f7c531") +
+      line("M56 14V4M70 14V4", "#8a5424", 4) + `<circle cx="56" cy="4" r="4" fill="#8a5424"/><circle cx="70" cy="4" r="4" fill="#8a5424"/>` +
+      oval(46, 17, 9, 5, "#f7c531") + oval(66, 24, 17, 13, "#f7c531") + oval(80, 30, 13, 9, "#fbe3a0") +
+      `<g fill="#a8642c"><circle cx="58" cy="41" r="5"/><circle cx="55" cy="56" r="6"/><circle cx="61" cy="69" r="5"/><circle cx="50" cy="73" r="4"/></g>` +
+      eyes(66, 66, 21) + eyes(85, 85, 28, 1.5) + line("M74 34Q80 37 87 34", INK, 1.8) },
+  { id: "monkey", zh: "猴子", py: "hóu zi", art:
+      `<circle cx="27" cy="40" r="15" fill="#8a5424"/><circle cx="93" cy="40" r="15" fill="#8a5424"/><circle cx="27" cy="40" r="8" fill="#f2c9a0"/><circle cx="93" cy="40" r="8" fill="#f2c9a0"/>` +
+      oval(60, 40, 31, 35, "#8a5424") +
+      `<circle cx="49" cy="35" r="13" fill="#f2c9a0"/><circle cx="71" cy="35" r="13" fill="#f2c9a0"/>` + oval(60, 55, 23, 18, "#f2c9a0") +
+      eyes(50, 70, 35, 3.8) + eyes(56, 64, 49, 1.8) + line("M48 59Q60 70 72 59") }
+];
+
+// A cartoon child built from a head, a shirt and bent limbs. Each limb is a list of x,y points.
+const SKIN = "#f2c29b", PANTS = "#2b3a67";
+const dot = (x, y, r, fill, extra = "") => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${extra}/>`;
+const rect = (x, y, w, h, fill, rx = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}"/>`;
+function kid({ head: [x, y], neck, hip, arms = [], legs = [], shirt, pants = PANTS, sleeve = SKIN, hat }) {
+  const n = neck || [x, y + 10];
+  const limb = (from, pts, color, width) => line("M" + [from, ...pts].join("L"), color, width);
+  return legs.map(l => limb(hip, l, pants, 7)).join("") +
+    line(`M${n}L${hip}`, shirt, 13) +
+    arms.map(a => limb([n[0], n[1] + 2], a, sleeve, 5)).join("") +
+    dot(x, y, 10, SKIN) +
+    (hat ? shape(`M${x - 11} ${y - 1}Q${x - 11} ${y - 13} ${x} ${y - 13}Q${x + 11} ${y - 13} ${x + 11} ${y - 1}Z`, hat)
+         : shape(`M${x - 10} ${y - 1}Q${x - 9} ${y - 13} ${x + 2} ${y - 11}Q${x + 11} ${y - 9} ${x + 10} ${y - 2}Q${x} ${y - 8} ${x - 10} ${y - 1}Z`, "#4a2a12")) +
+    eyes(x - 3.5, x + 3.5, y + 1, 1.4) + line(`M${x - 3} ${y + 5}Q${x} ${y + 8} ${x + 3} ${y + 5}`, INK, 1.3);
+}
+const soccerBall = (x, y, r) => `<g transform="translate(${x} ${y}) scale(${r / 32})">` +
+  dot(0, 0, 32, "#fff", `stroke="${INK}" stroke-width="4"`) + shape("M0-13L13-4L8 11H-8L-13-4Z", INK) +
+  line("M0-13V-32M13-4L30-10M8 11L19 26M-8 11L-19 26M-13-4L-30-10", INK, 3.5) + "</g>";
+const racket = (cx, cy, hx, hy, color) => line(`M${hx} ${hy}L${cx} ${cy}`, color, 3) +
+  oval(cx, cy, 11, 14, "#fff", `stroke="${color}" stroke-width="3"`) +
+  line(`M${cx - 10} ${cy - 5}H${cx + 10}M${cx - 11} ${cy + 3}H${cx + 11}M${cx - 4} ${cy - 13}V${cy + 13}M${cx + 4} ${cy - 13}V${cy + 13}`, "#9aa1ac", 1);
+const ground = color => rect(2, 74, 116, 5, color, 2.5);
+
+const SPORTS = [
+  { id: "baseball", zh: "打棒球", py: "dǎ bàng qiú", art: ground("#c98b4a") +
+      kid({ head: [52, 20], hip: [52, 50], shirt: "#e0302f", hat: "#1d4f9c", arms: [[[44, 40], [36, 28]], [[48, 40], [36, 28]]], legs: [[[42, 62], [38, 73]], [[62, 62], [66, 73]]] }) +
+      line("M37 31L18 6", "#b5752f", 7) +
+      dot(98, 30, 9, "#fff", `stroke="${INK}" stroke-width="1.5"`) + line("M92 24Q97 30 92 36M104 24Q99 30 104 36", "#e0302f", 1.5) + line("M112 24H118M111 32H118", "#8a8f98", 2) },
+  { id: "basketball", zh: "打篮球", py: "dǎ lán qiú", art: ground("#d9a066") +
+      rect(100, 6, 4, 68, "#8a8f98") + rect(94, 2, 16, 22, "#cfe0f7", 2) + line("M76 20H98", "#e8600c", 4) + line("M78 22L82 34H92L96 22M85 22V34M80 28H94", "#8a8f98", 1.2) +
+      kid({ head: [38, 22], hip: [36, 50], shirt: "#8b3fc4", arms: [[[24, 38], [18, 28]], [[50, 40], [60, 46]]], legs: [[[28, 62], [24, 73]], [[46, 61], [46, 73]]] }) +
+      dot(64, 55, 11, "#f08224", `stroke="${INK}" stroke-width="1.5"`) + line("M53 55H75M64 44V66M57 47Q63 55 57 63M71 47Q65 55 71 63", INK, 1.2) },
+  { id: "volleyball", zh: "打排球", py: "dǎ pái qiú", art: ground("#ecd08c") +
+      line("M94 28V74", "#6b6f76", 4) + rect(94, 28, 24, 22, "#fff") + line("M94 28H118M94 35H118M94 42H118M94 50H118M102 28V50M110 28V50", "#6b6f76", 1.2) +
+      kid({ head: [40, 32], hip: [38, 54], shirt: "#27a343", arms: [[[52, 34], [58, 22]], [[46, 30], [52, 18]]], legs: [[[28, 64], [26, 73]], [[50, 63], [50, 73]]] }) +
+      dot(66, 12, 11, "#fff", `stroke="#1d6fe0" stroke-width="2"`) + line("M56 9Q66 14 70 2M76 13Q66 12 62 22M60 20Q66 14 59 5", "#1d6fe0", 1.8) },
+  { id: "badminton", zh: "打羽毛球", py: "dǎ yǔ máo qiú", art: ground("#3d9b6a") +
+      kid({ head: [40, 22], hip: [38, 50], shirt: "#e0507e", arms: [[[56, 30], [66, 28]], [[28, 40], [20, 36]]], legs: [[[28, 62], [24, 73]], [[50, 60], [54, 73]]] }) +
+      racket(82, 20, 66, 28, "#1d6fe0") +
+      shape("M99 40L116 30L118 48L102 48Z", "#fff", `stroke="#4a5568" stroke-width="1.5" stroke-linejoin="round"`) + line("M101 44L117 36M102 46L118 43", "#4a5568", 1) + dot(100, 46, 5, "#e0302f") },
+  { id: "tennis", zh: "打网球", py: "dǎ wǎng qiú", art: ground("#c8643c") +
+      kid({ head: [40, 20], hip: [38, 49], shirt: "#ff8514", hat: "#1d4f9c", arms: [[[54, 38], [66, 40]], [[28, 38], [20, 46]]], legs: [[[28, 62], [22, 73]], [[50, 60], [56, 73]]] }) +
+      racket(82, 34, 66, 40, "#14213d") +
+      dot(108, 24, 7.5, "#d7ee1f", `stroke="#6b7a00" stroke-width="1.5"`) + line("M103 19Q109 24 103 29", "#fff", 1.5) },
+  { id: "football", zh: "打橄榄球", py: "dǎ gǎn lǎn qiú", art: ground("#2f9e44") +
+      kid({ head: [58, 20], neck: [54, 30], hip: [46, 52], shirt: "#c92a2a", pants: "#d8dce2", hat: "#c92a2a", arms: [[[62, 46], [72, 42]], [[40, 40], [30, 34]]], legs: [[[32, 60], [18, 68]], [[62, 60], [62, 73]]] }) +
+      line("M61 21H70M60 26H69M70 17V27", "#8a8f98", 2) +
+      oval(78, 42, 15, 9, "#8a4a20", `transform="rotate(-20 78 42)" stroke="#4a2a12" stroke-width="1.5"`) + line("M71 45L85 39M74 41L76 47M78 39L80 45M82 37L84 43", "#fff", 1.5) },
+  { id: "pingpong", zh: "打乒乓球", py: "dǎ pīng pāng qiú", art:
+      kid({ head: [24, 20], hip: [22, 52], shirt: "#f0a500", arms: [[[34, 40], [46, 36]]], legs: [[[18, 64], [14, 76]], [[28, 64], [30, 76]]] }) +
+      line("M50 54V77M106 54V77", "#4a5568", 4) + rect(38, 46, 80, 8, "#157f52", 1) + line("M40 48H116", "#fff", 1) + rect(77, 34, 3, 13, "#4a5568") + line("M78.5 36V46", "#fff", 1.5) +
+      line("M45 37L50 32", "#b5752f", 5) + dot(56, 25, 10, "#e0302f") + dot(96, 24, 5, "#ff9f1a") + line("M104 20L112 16M104 27H113", "#8a8f98", 1.8) },
+  { id: "golf", zh: "打高尔夫球", py: "dǎ gāo ěr fū qiú", art: oval(60, 76, 58, 9, "#4caf50") +
+      line("M102 74V26", "#4a5568", 2.5) + shape("M102 26L82 33L102 40Z", "#e0302f") +
+      kid({ head: [36, 24], hip: [32, 52], shirt: "#1aa3a3", hat: "#e0302f", arms: [[[44, 44], [50, 46]], [[40, 46], [50, 46]]], legs: [[[24, 62], [20, 72]], [[40, 62], [44, 72]]] }) +
+      line("M50 45L64 70", "#6b6f76", 2.5) + line("M61 71L70 69", INK, 4) + dot(76, 69, 4.5, "#fff", `stroke="${INK}" stroke-width="1.2"`) },
+  { id: "hockey", zh: "打冰球", py: "dǎ bīng qiú", art: rect(2, 66, 116, 13, "#cdeaff", 5) +
+      kid({ head: [48, 18], neck: [46, 28], hip: [40, 50], shirt: "#1d4f9c", hat: "#e0302f", sleeve: "#1d4f9c", arms: [[[56, 42], [66, 40]], [[52, 48], [72, 50]]], legs: [[[28, 58], [22, 69]], [[54, 60], [58, 69]]] }) +
+      line("M15 72H31M51 72H67", "#4a5568", 3) + line("M62 34L86 70H100", "#8a5424", 4.5) + oval(110, 71, 8, 3.5, INK) },
+  { id: "soccer", zh: "踢足球", py: "tī zú qiú", art: ground("#2f9e44") +
+      kid({ head: [40, 18], neck: [42, 28], hip: [46, 50], shirt: "#1d6fe0", arms: [[[28, 36], [18, 30]], [[58, 36], [66, 28]]], legs: [[[40, 62], [34, 73]], [[62, 58], [76, 62]]] }) +
+      soccerBall(94, 60, 12) + line("M108 50L115 44M110 58H118", "#8a8f98", 2) },
+  { id: "martialarts", zh: "练武术", py: "liàn wǔ shù", art: ground("#b9894f") +
+      kid({ head: [38, 20], neck: [42, 30], hip: [50, 50], shirt: "#e0302f", pants: "#e0302f", sleeve: "#e0302f", arms: [[[28, 36], [16, 30]], [[52, 24], [60, 14]]], legs: [[[46, 62], [44, 73]], [[74, 40], [100, 24]]] }) +
+      line("M43 46L57 43", "#f6c700", 5) + dot(16, 30, 3.5, SKIN) + dot(60, 14, 3.5, SKIN) + dot(102, 23, 4, INK) + line("M106 12L112 6M110 22H118M106 32L112 36", "#8a8f98", 2) },
+  { id: "gymnastics", zh: "练体操", py: "liàn tǐ cāo", art: line("M26 62L18 77M94 62L102 77", "#8a5424", 5) + rect(8, 58, 104, 7, "#b5752f", 3) +
+      kid({ head: [58, 14], neck: [58, 24], hip: [58, 40], shirt: "#d6338a", pants: SKIN, arms: [[[40, 24], [26, 14]], [[76, 24], [90, 14]]], legs: [[[56, 50], [56, 57]], [[76, 44], [94, 34]]] }) },
+  { id: "bicycle", zh: "骑自行车", py: "qí zì xíng chē", art:
+      `<g fill="none" stroke="${INK}" stroke-width="4"><circle cx="28" cy="60" r="17"/><circle cx="92" cy="60" r="17"/></g>` +
+      line("M28 60L48 42H80L60 60H28M48 42L60 60M80 42L92 60M80 42L78 32H86M44 40H54", "#e0302f", 3.5) +
+      kid({ head: [60, 12], neck: [56, 22], hip: [48, 38], shirt: "#27a343", hat: "#1d6fe0", arms: [[[70, 30], [80, 33]]], legs: [[[66, 46], [60, 60]]] }) },
+  { id: "scooter", zh: "骑滑板车", py: "qí huá bǎn chē", art:
+      dot(30, 70, 7, "#fff", `stroke="${INK}" stroke-width="3.5"`) + dot(94, 70, 7, "#fff", `stroke="${INK}" stroke-width="3.5"`) +
+      line("M30 64H82L94 70L84 24M76 24H92", "#1d6fe0", 5) +
+      kid({ head: [52, 14], hip: [50, 40], shirt: "#ff8514", hat: "#27a343", arms: [[[68, 32], [80, 25]]], legs: [[[54, 52], [58, 61]], [[40, 52], [42, 61]]] }) },
+  { id: "skiing", zh: "滑雪", py: "huá xuě", art: shape("M2 58L118 74V79H2Z", "#cdeaff") +
+      line("M32 34L16 68M86 34L72 74", "#4a5568", 2.5) + line("M13 64H21M68 70H77", "#4a5568", 2.5) +
+      kid({ head: [56, 18], hip: [54, 46], shirt: "#e0302f", hat: "#1d4f9c", sleeve: "#e0302f", arms: [[[40, 36], [32, 36]], [[74, 36], [84, 36]]], legs: [[[44, 54], [46, 64]], [[66, 55], [66, 67]]] }) +
+      line("M18 60L96 71Q106 72 108 66", "#f08224", 4) + line("M12 66L90 77Q100 78 102 72", "#f08224", 4) },
+  { id: "snowboard", zh: "滑雪板", py: "huá xuě bǎn", art: shape("M2 56L118 76V79H2Z", "#cdeaff") +
+      kid({ head: [58, 16], hip: [58, 44], shirt: "#8b3fc4", hat: "#e0302f", sleeve: "#8b3fc4", arms: [[[40, 34], [26, 26]], [[76, 34], [92, 32]]], legs: [[[42, 50], [40, 60]], [[76, 52], [74, 66]]] }) +
+      line("M24 59L92 71", "#12a594", 11) + line("M32 60L84 69", "#ffe115", 2.5) + dot(104, 66, 3, "#8fc9f2") + dot(112, 58, 2.5, "#8fc9f2") + dot(100, 56, 2, "#8fc9f2") },
+  { id: "iceskating", zh: "滑冰", py: "huá bīng", art: rect(2, 62, 116, 17, "#bfe6ff", 6) + line("M12 74H40M70 76H108M52 68H64", "#fff", 2) +
+      kid({ head: [50, 14], neck: [48, 24], hip: [46, 42], shirt: "#1aa3a3", hat: "#d6338a", sleeve: "#1aa3a3", arms: [[[32, 28], [20, 22]], [[64, 30], [78, 24]]], legs: [[[56, 50], [52, 59]], [[28, 46], [14, 44]]] }) +
+      shape("M45 56H58L66 63V67H45Z", "#fff", `stroke="${INK}" stroke-width="2"`) + line("M50 67V72M61 67V72M42 72H70Q76 72 76 67", "#4a5568", 3) +
+      shape("M8 37L20 39L18 52L12 55L6 52Z", "#fff", `stroke="${INK}" stroke-width="2"`) + line("M4 38L2 56", "#4a5568", 3) +
+      line("M96 10V26M88 18H104M90 12L102 24M102 12L90 24", "#5bb8ee", 2) },
+  { id: "rollerskating", zh: "溜冰", py: "liū bīng", art: rect(2, 72, 116, 7, "#9aa1ac", 3) +
+      kid({ head: [56, 12], hip: [54, 38], shirt: "#ff8514", hat: "#8b3fc4", arms: [[[38, 28], [28, 36]], [[72, 28], [84, 20]]], legs: [[[40, 48], [36, 56]], [[70, 48], [74, 56]]] }) +
+      shape("M28 52H41V57L50 60V65H28Z", "#e0302f") + shape("M68 52H81V57L90 60V65H68Z", "#e0302f") +
+      [32, 45, 72, 85].map(x => dot(x, 68, 5.5, "#ffe115", `stroke="${INK}" stroke-width="2.5"`)).join("") +
+      line("M6 46H18M4 56H16", "#8a8f98", 3) },
+  { id: "running", zh: "跑步", py: "pǎo bù", art: ground("#c8643c") +
+      kid({ head: [66, 16], neck: [62, 26], hip: [54, 46], shirt: "#1d6fe0", arms: [[[76, 38], [84, 28]], [[46, 30], [40, 42]]], legs: [[[72, 54], [74, 72]], [[40, 60], [22, 56]]] }) +
+      rect(53, 32, 11, 9, "#fff", 2) + line("M8 26H28M4 38H24M12 50H30", "#8a8f98", 3) },
+  { id: "dancing", zh: "跳舞", py: "tiào wǔ", art: ground("#c9a0dc") +
+      kid({ head: [60, 18], hip: [60, 48], shirt: "#d6338a", pants: "#d6338a", arms: [[[44, 22], [40, 6]], [[76, 38], [90, 30]]], legs: [[[56, 62], [54, 73]], [[74, 56], [68, 66]]] }) +
+      shape("M52 42L68 42L76 56L44 56Z", "#f06bb0") +
+      dot(18, 42, 5, "#1d6fe0") + line("M23 42V24L32 28", "#1d6fe0", 2.5) + dot(100, 58, 5, "#f08224") + line("M105 58V40L114 44", "#f08224", 2.5) },
+  { id: "swimming", zh: "游泳", py: "yóu yǒng", art: rect(2, 44, 116, 35, "#9fd6f7", 6) +
+      line("M36 52Q42 20 66 24Q78 28 80 46", SKIN, 7) + oval(40, 56, 24, 9, SKIN) +
+      dot(86, 42, 12, SKIN) + shape("M74 40Q75 28 86 28Q98 28 98 40Z", "#e0302f") + line("M80 42H94", "#14213d", 2) + dot(83, 42, 3, "#14213d") + dot(92, 42, 3, "#14213d") + line("M83 49Q87 52 91 49", INK, 1.5) +
+      line("M4 58Q14 50 24 58T44 58T64 58T84 58T104 58T118 56M8 70Q18 63 28 70T48 70T68 70T88 70T112 70", "#1d6fe0", 3) },
+  { id: "climbing", zh: "攀岩", py: "pān yán", art: shape("M20 2H100L108 40L100 78H20L12 38Z", "#c3c8d0") +
+      kid({ head: [56, 28], hip: [54, 52], shirt: "#27a343", hat: "#f08224", arms: [[[40, 30], [34, 14]], [[72, 28], [82, 18]]], legs: [[[36, 54], [36, 70]], [[72, 54], [76, 66]]] }) +
+      `<g>${oval(34, 12, 7, 5, "#e0302f")}${oval(84, 16, 7, 5, "#1d6fe0")}${oval(36, 72, 8, 5, "#f6c700")}${oval(78, 68, 8, 5, "#8b3fc4")}${oval(92, 44, 6, 4, "#f08224")}${oval(22, 44, 6, 4, "#27a343")}</g>` }
+];
+
+const THEMES = {
+  colors: { words: COLORS, lookAlike: [["gray", "silver"], ["yellow", "gold"]], draw: splat, label: "paint" },
+  animals: { words: ANIMALS, lookAlike: [["cat", "tiger"]], draw: a => `<svg viewBox="-2 -3 124 86" aria-hidden="true">${a.art}</svg>`, label: "picture" },
+  sports: { words: SPORTS, lookAlike: [], draw: a => `<svg viewBox="-2 -3 124 86" aria-hidden="true">${a.art}</svg>`, label: "picture" }
+};
+let theme = THEMES.colors;
+
+function show(name) {
+  clearTimeout(finishTimer);
+  ["home", "game", "finish"].forEach(id => { $(id).hidden = id !== name; });
+  if (name === "home" && synth) synth.cancel();
+}
+
+function makeTile(word, kind) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "tile " + kind;
+  b.dataset.id = word.id;
+  b.dataset.kind = kind;
+  if (kind === "word") {
+    b.lang = "zh-CN";
+    b.textContent = word.zh;
+    if (word.zh.length >= 4) b.classList.add("long");
+  } else {
+    b.setAttribute("aria-label", word.id + " " + theme.label);
+    b.innerHTML = theme.draw(word);
+  }
+  b.addEventListener("click", () => tap(b));
+  return b;
+}
+
+function startRound() {
+  round = pickRound();
+  picked = null;
+  matched = [];
+  missedNow = new Set();
+  const left = shuffle(round);
+  let right = shuffle(round);
+  // Avoid a board where every answer sits straight across.
+  while (right.every((w, i) => w === left[i])) right = shuffle(round);
+  $("words").replaceChildren(...left.map(w => makeTile(w, "word")));
+  $("pictures").replaceChildren(...right.map(w => makeTile(w, "picture")));
+  $("lines").replaceChildren();
+  updateCount();
+  show("game");
+  checkVoice();
+}
+
+function updateCount() { $("count").textContent = matched.length + " / " + round.length; }
+
+function tap(tile) {
+  if (tile.classList.contains("done")) return;
+  const word = round.find(w => w.id === tile.dataset.id);
+  if (tile.dataset.kind === "word") say(word.zh);
+
+  if (!picked || picked.dataset.kind === tile.dataset.kind) {
+    if (picked) picked.classList.remove("picked");
+    picked = tile;
+    tile.classList.add("picked");
+    return;
+  }
+
+  const first = picked;
+  picked = null;
+  first.classList.remove("picked");
+  const wordTile = tile.dataset.kind === "word" ? tile : first;
+  const pictureTile = wordTile === tile ? first : tile;
+  const id = wordTile.dataset.id;
+
+  if (id !== pictureTile.dataset.id) {
+    if (!missedNow.has(id)) {
+      missedNow.add(id);
+      misses[id] = Math.min((misses[id] || 0) + 1, 4);
+      saveMisses();
+    }
+    [wordTile, pictureTile].forEach(t => {
+      t.classList.add("wrong");
+      setTimeout(() => t.classList.remove("wrong"), 500);
+    });
+    return;
+  }
+
+  [wordTile, pictureTile].forEach(t => {
+    t.classList.add("done");
+    t.setAttribute("aria-disabled", "true");
+  });
+  matched.push([wordTile, pictureTile]);
+  if (!missedNow.has(id) && misses[id]) {
+    misses[id] -= 1;
+    saveMisses();
+  }
+  drawLines();
+  updateCount();
+  if (matched.length === round.length) {
+    finishTimer = setTimeout(() => { show("finish"); say("太棒了", true); }, 1100);
+  }
+}
+
+function drawLines() {
+  const box = $("board").getBoundingClientRect();
+  $("lines").replaceChildren(...matched.map(([a, b]) => {
+    const r1 = a.getBoundingClientRect(), r2 = b.getBoundingClientRect();
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute("x1", r1.right - box.left);
+    line.setAttribute("y1", r1.top + r1.height / 2 - box.top);
+    line.setAttribute("x2", r2.left - box.left);
+    line.setAttribute("y2", r2.top + r2.height / 2 - box.top);
+    return line;
+  }));
+}
+
+new ResizeObserver(drawLines).observe($("board"));
+Object.keys(THEMES).forEach(name => $("theme-" + name).addEventListener("click", () => { theme = THEMES[name]; startRound(); }));
+$("again").addEventListener("click", startRound);
+document.querySelectorAll('[data-go="home"]').forEach(b => b.addEventListener("click", () => show("home")));
+</script>
+</body>
+</html>
