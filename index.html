@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chinese Match Game</title>
-<meta name="claude:search" content="Flash cards and matching and memory games for children learning to read simplified Chinese. Players tap a Chinese color, animal or sport word and then the matching cartoon picture, hear the word read in Mandarin, and earn a star. Bright, large buttons for phones, tablets and computers.">
+<meta name="claude:search" content="Flash cards and a quiz, and matching and memory games for children learning to read simplified Chinese. Players tap a Chinese color, animal or sport word and then the matching cartoon picture, hear the word read in Mandarin, and earn a star. Bright, large buttons for phones, tablets and computers.">
 <style>
   /* One bright light theme so paint colors always look the same. Layout: one full screen, words left, pictures right. */
   :root {
@@ -26,6 +26,7 @@
   }
   main {
     height: 100%; max-width: 760px; margin: 0 auto;
+    overflow-y: auto;
     padding: calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
   }
   section { height: 100%; display: flex; flex-direction: column; gap: 12px; }
@@ -49,11 +50,10 @@
   .theme b { font-size: clamp(20px, 4vh, 32px); }
 
   /* Short screens, such as a phone held sideways: let the home screen scroll so the pictures stay readable. */
-  @media (max-height: 560px) {
+  @media (max-height: 640px) {
     #home { height: auto; min-height: 100%; }
     #home .group { flex: none; max-height: none; }
     #home .themes { flex: none; grid-template-rows: 110px; }
-    main { overflow-y: auto; }
   }
 
   .stage { flex: 1; min-height: 0; display: flex; align-items: center; gap: 8px; }
@@ -62,8 +62,8 @@
   .face { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
   .face svg { width: 100%; height: 100%; }
   .face span { white-space: nowrap; line-height: 1.4; font-weight: 700; }
-  .face .final { color: #d6202a; }
-  .face .glide { color: #1565d8; }
+  .final { color: #d6202a; }
+  .glide { color: #1565d8; }
   .card .nav { flex: none; min-width: 120px; min-height: 60px; font-size: 20px; }
   .dots { display: flex; justify-content: center; gap: 12px; }
   .dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--edge); }
@@ -104,7 +104,30 @@
   .flip > b { font-size: min(48px, 50cqh); }
   @keyframes turn { from { transform: scaleX(.1); } }
 
-  #finish { align-items: center; justify-content: center; text-align: center; }
+  .question { flex: 1; min-height: 0; max-height: 280px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .question svg { width: 100%; height: 100%; }
+  .question span { font-size: min(18vw, 14vh, 120px); font-weight: 700; white-space: nowrap; }
+  .speaker { width: 128px; height: 128px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .speaker svg { width: 64px; height: 64px; }
+  .options { flex: 2; min-height: 0; max-height: 520px; display: grid; gap: 12px; grid-template-rows: repeat(3, minmax(0, 1fr)); grid-template-columns: minmax(0, 1fr); }
+  @media (orientation: landscape) { .options { max-height: 260px; grid-template-rows: minmax(0, 1fr); grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .options .tile { overflow: hidden; }
+  .options .word { font-size: clamp(24px, min(9vw, 6vh), 52px); }
+  .options .word.long { font-size: clamp(20px, min(7vw, 5vh), 40px); }
+  .options .tile.done { background: #e6f6e9; border-width: 5px; }
+
+  #finish.with-list { height: auto; min-height: 100%; }
+  #finish.with-list .star { width: min(30vw, 14vh, 120px); }
+  #finish.with-list h2 { font-size: 36px; }
+  .practice { width: min(100%, 360px); display: flex; flex-direction: column; gap: 6px; text-align: left; }
+  .practice h3 { font-size: 18px; }
+  .practice .row { display: flex; align-items: center; gap: 10px; padding: 4px 8px; background: var(--card); border: 2px solid var(--edge); border-radius: 14px; }
+  .practice .row > svg { flex: none; width: 60px; height: 40px; }
+  .practice .zh { font-size: 24px; font-weight: 700; white-space: nowrap; }
+  .practice .py { flex: 1; min-width: 0; font-size: 16px; }
+  .practice button { flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+
+  #finish { align-items: center; justify-content: safe center; text-align: center; }
   #finish .star { width: min(60vw, 34vh, 260px); animation: pop .6s ease-out; }
   @keyframes pop { from { transform: scale(.4) rotate(-30deg); } 70% { transform: scale(1.12); } }
   #finish h2 { font-size: clamp(36px, 8vh, 60px); }
@@ -128,6 +151,23 @@
         <b lang="zh-CN">动物</b>
       </button>
       <button type="button" class="theme" id="cards-sports">
+        <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="60" cy="40" r="34" fill="#fff" stroke="#222" stroke-width="3"/><path d="M60 27L73 36L68 51H52L47 36Z" fill="#222"/><path d="M60 27V7M73 36L92 30M68 51L80 67M52 51L40 67M47 36L28 30" stroke="#222" stroke-width="3" fill="none"/></svg>
+        <b lang="zh-CN">运动</b>
+      </button>
+      </div>
+    </div>
+    <div class="group">
+      <h2><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 17.5h.01"/></svg>Quiz</h2>
+      <div class="themes">
+      <button type="button" class="theme" id="quiz-colors">
+        <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="38" cy="34" r="24" fill="#e0302f"/><circle cx="66" cy="50" r="24" fill="#2670d9"/><circle cx="86" cy="30" r="22" fill="#f6c700"/></svg>
+        <b lang="zh-CN">颜色</b>
+      </button>
+      <button type="button" class="theme" id="quiz-animals">
+        <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="36" cy="22" r="13" fill="#ba7517"/><circle cx="84" cy="22" r="13" fill="#ba7517"/><circle cx="60" cy="44" r="32" fill="#ef9f27"/><circle cx="48" cy="37" r="4" fill="#222"/><circle cx="72" cy="37" r="4" fill="#222"/><ellipse cx="60" cy="56" rx="14" ry="11" fill="#faeeda"/><circle cx="60" cy="51" r="5" fill="#222"/></svg>
+        <b lang="zh-CN">动物</b>
+      </button>
+      <button type="button" class="theme" id="quiz-sports">
         <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="60" cy="40" r="34" fill="#fff" stroke="#222" stroke-width="3"/><path d="M60 27L73 36L68 51H52L47 36Z" fill="#222"/><path d="M60 27V7M73 36L92 30M68 51L80 67M52 51L40 67M47 36L28 30" stroke="#222" stroke-width="3" fill="none"/></svg>
         <b lang="zh-CN">运动</b>
       </button>
@@ -199,6 +239,15 @@
     <div class="memory" id="memory-board"></div>
   </section>
 
+  <section id="quiz" aria-label="Quiz" hidden>
+    <div class="bar">
+      <button type="button" class="nav" data-go="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11L12 3l9 8M6 9v11h12V9"/></svg>Home</button>
+      <span class="count" id="quiz-count" aria-live="polite"></span>
+    </div>
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+  </section>
+
   <section id="cards" aria-label="Flash cards" hidden>
     <div class="bar">
       <button type="button" class="nav" data-go="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11L12 3l9 8M6 9v11h12V9"/></svg>Home</button>
@@ -222,8 +271,9 @@
   <section id="finish" aria-label="Round finished" hidden>
     <svg class="star" viewBox="0 0 100 96" aria-hidden="true"><path d="M50 3L62 34L96 36L70 58L79 92L50 73L21 92L30 58L4 36L38 34Z" fill="#f6b800" stroke="#c98a00" stroke-width="3" stroke-linejoin="round"/></svg>
     <h2 lang="zh-CN">太棒了！</h2>
+    <div class="practice" id="practice" hidden></div>
     <button type="button" class="nav primary" id="next-level" hidden>Next level &rarr;</button>
-    <button type="button" class="nav primary" id="again"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 9a8 8 0 1 0 1 5M20 3v6h-6"/></svg>Play again</button>
+    <button type="button" class="nav primary" id="again"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 9a8 8 0 1 0 1 5M20 3v6h-6"/></svg><span id="again-label">Play again</span></button>
     <button type="button" class="nav" data-go="home"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11L12 3l9 8M6 9v11h12V9"/></svg>Home</button>
   </section>
 </main>
@@ -530,7 +580,9 @@ const themeName = () => Object.keys(THEMES).find(name => THEMES[name] === theme)
 function show(name) {
   clearTimeout(finishTimer);
   clearTimeout(flipTimer);
-  ["home", "game", "levels", "memory", "cards", "finish"].forEach(id => { $(id).hidden = id !== name; });
+  clearTimeout(quizTimer);
+  document.querySelector("main").scrollTop = 0;
+  ["home", "game", "levels", "memory", "quiz", "cards", "finish"].forEach(id => { $(id).hidden = id !== name; });
   if (name === "home") { if (synth) synth.cancel(); stopRecording(); }
 }
 
@@ -622,6 +674,8 @@ function finishRound() {
     const canLevelUp = mode === "memory" && level === 4;
     $("next-level").hidden = !canLevelUp;
     $("again").classList.toggle("primary", !canLevelUp);
+    $("again-label").textContent = mode === "quiz" ? "Try again" : "Play again";
+    showPractice(mode === "quiz" ? [...quizMissed] : []);
     show("finish");
     // Let the last word finish before the cheer, so the two do not overlap.
     const wait = player.paused ? 0 : (player.duration - player.currentTime) * 1000 || 0;
@@ -717,6 +771,117 @@ function drawLines() {
   }));
 }
 
+// Quiz: four questions, one of each kind, from easier to harder. Each is what is given, then what to pick.
+const QUESTION_KINDS = [["sound", "picture"], ["word", "picture"], ["sound", "word"], ["picture", "word"]];
+const SPEAKER = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg>`;
+let questions = [], questionIndex = 0, quizMissed = new Set(), answered = false, quizTimer = 0;
+const lastQuiz = {};
+
+// True when two words look too similar to be offered as choices together.
+const alike = (a, b) => theme.lookAlike.some(pair => pair.includes(a.id) && pair.includes(b.id));
+
+function startQuiz() {
+  mode = "quiz";
+  // A new quiz never repeats the words of the one before in the same theme.
+  const before = lastQuiz[themeName()] || [];
+  const words = shuffle(theme.words.filter(w => !before.includes(w.id))).slice(0, QUESTION_KINDS.length);
+  lastQuiz[themeName()] = words.map(w => w.id);
+  questions = words.map((word, i) => {
+    const choices = [word];
+    shuffle(theme.words).forEach(other => {
+      if (choices.length < 3 && other !== word && !choices.some(c => alike(c, other))) choices.push(other);
+    });
+    return { word, given: QUESTION_KINDS[i][0], pick: QUESTION_KINDS[i][1], choices: shuffle(choices) };
+  });
+  questionIndex = 0;
+  quizMissed = new Set();
+  show("quiz");
+  showQuestion();
+}
+
+function showQuestion() {
+  const { word, given, pick, choices } = questions[questionIndex];
+  stopRecording();
+  if (synth) synth.cancel();
+  answered = false;
+  $("quiz-count").textContent = (questionIndex + 1) + " / " + questions.length;
+  const question = $("question");
+  if (given === "sound") {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "speaker primary";
+    b.setAttribute("aria-label", "Play the word");
+    b.innerHTML = SPEAKER;
+    b.addEventListener("click", () => playWord(word));
+    question.replaceChildren(b);
+  } else if (given === "word") {
+    const text = document.createElement("span");
+    text.lang = "zh-CN";
+    text.textContent = word.zh;
+    question.replaceChildren(text);
+  } else {
+    question.innerHTML = theme.draw(word);
+  }
+  $("options").replaceChildren(...choices.map(choice => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "tile " + pick;
+    b.dataset.id = choice.id;
+    if (pick === "word") {
+      b.lang = "zh-CN";
+      b.textContent = choice.zh;
+      if (choice.zh.length >= 4) b.classList.add("long");
+    } else {
+      b.setAttribute("aria-label", choice.id + " " + theme.label);
+      b.innerHTML = theme.draw(choice);
+    }
+    b.addEventListener("click", () => answer(b));
+    return b;
+  }));
+}
+
+function answer(button) {
+  if (answered) return;
+  const { word } = questions[questionIndex];
+  if (button.dataset.id !== word.id) {
+    quizMissed.add(word);
+    button.classList.add("wrong");
+    setTimeout(() => button.classList.remove("wrong"), 500);
+    return;
+  }
+  answered = true;
+  button.classList.add("done");
+  playWord(word);
+  if (questionIndex === questions.length - 1) return finishRound();
+  // Move on once the word has been said.
+  quizTimer = setTimeout(() => {
+    const wait = player.paused ? 0 : (player.duration - player.currentTime) * 1000 || 0;
+    quizTimer = setTimeout(() => { questionIndex += 1; showQuestion(); }, wait + 200);
+  }, 900);
+}
+
+// On the finish screen, list the words that took more than one try.
+function showPractice(words) {
+  const box = $("practice");
+  box.hidden = !words.length;
+  $("finish").classList.toggle("with-list", words.length > 0);
+  const title = document.createElement("h3");
+  title.textContent = "Words to practice";
+  box.replaceChildren(title, ...words.map(word => {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = theme.draw(word) + '<span class="zh" lang="zh-CN"></span><span class="py" lang="zh-Latn"></span><button type="button">' + SPEAKER + "</button>";
+    row.querySelector(".zh").textContent = word.zh;
+    row.querySelector(".py").append(...colorPinyin(word.py));
+    const b = row.querySelector("button");
+    b.setAttribute("aria-label", "Play " + word.zh);
+    b.querySelector("svg").setAttribute("width", 24);
+    b.querySelector("svg").setAttribute("height", 24);
+    b.addEventListener("click", () => playWord(word));
+    return row;
+  }));
+}
+
 // Flash cards. Each word has three sides: 0 characters, 1 picture, 2 pinyin.
 let deck = [], cardIndex = 0, side = 0;
 
@@ -750,7 +915,9 @@ function showCard() {
   $("side-back").disabled = side === 0;
   $("side-next").disabled = side === 2;
   $("word-back").disabled = cardIndex === 0;
-  $("word-next").disabled = cardIndex === deck.length - 1;
+  const last = cardIndex === deck.length - 1;
+  $("word-next").textContent = last ? "Take the quiz \u2192" : "Next word \u2192";
+  $("word-next").classList.toggle("primary", last);
 }
 
 // Recordings by a parent: "words" says each word, "pinyin" spells it out.
@@ -822,7 +989,7 @@ new ResizeObserver(fitText).observe($("face"));
 $("side-back").addEventListener("click", () => turn(-1));
 $("side-next").addEventListener("click", () => turn(1));
 $("word-back").addEventListener("click", () => move(-1));
-$("word-next").addEventListener("click", () => move(1));
+$("word-next").addEventListener("click", () => cardIndex === deck.length - 1 ? startQuiz() : move(1));
 $("listen").addEventListener("click", () => playWord(deck[cardIndex], side === 2 ? "pinyin" : "words"));
 Object.keys(THEMES).forEach(name => $("cards-" + name).addEventListener("click", () => { theme = THEMES[name]; startCards(); }));
 
@@ -831,7 +998,8 @@ Object.keys(THEMES).forEach(name => $("theme-" + name).addEventListener("click",
 Object.keys(THEMES).forEach(name => $("memory-" + name).addEventListener("click", () => { theme = THEMES[name]; chooseLevel(); }));
 [4, 6].forEach(pairs => $("level-" + pairs).addEventListener("click", () => startMemory(pairs)));
 $("next-level").addEventListener("click", () => startMemory(6));
-$("again").addEventListener("click", () => mode === "memory" ? startMemory(level) : startRound());
+Object.keys(THEMES).forEach(name => $("quiz-" + name).addEventListener("click", () => { theme = THEMES[name]; startQuiz(); }));
+$("again").addEventListener("click", () => mode === "quiz" ? startQuiz() : mode === "memory" ? startMemory(level) : startRound());
 document.querySelectorAll('[data-go="home"]').forEach(b => b.addEventListener("click", () => show("home")));
 </script>
 </body>
