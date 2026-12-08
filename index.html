@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chinese Match Game</title>
-<meta name="claude:search" content="Flash cards and a matching game for children learning to read simplified Chinese. Players tap a Chinese color, animal or sport word and then the matching cartoon picture, hear the word read in Mandarin, and earn a star. Bright, large buttons for phones, tablets and computers.">
+<meta name="claude:search" content="Flash cards and matching and memory games for children learning to read simplified Chinese. Players tap a Chinese color, animal or sport word and then the matching cartoon picture, hear the word read in Mandarin, and earn a star. Bright, large buttons for phones, tablets and computers.">
 <style>
   /* One bright light theme so paint colors always look the same. Layout: one full screen, words left, pictures right. */
   :root {
@@ -41,10 +41,20 @@
   .group { flex: 1; min-height: 0; max-height: 300px; display: flex; flex-direction: column; gap: 8px; }
   #home { justify-content: center; }
   .group h2 { display: flex; align-items: center; gap: 8px; font-size: 22px; }
+  .group.games { flex: 2; max-height: 520px; }
+  .group h3 { font-size: 17px; }
   .themes { flex: 1; min-height: 0; display: grid; gap: 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
   .theme { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 0; padding: 8px; overflow: hidden; }
   .theme svg { flex: 1; min-height: 0; width: 100%; max-height: 110px; }
   .theme b { font-size: clamp(20px, 4vh, 32px); }
+
+  /* Short screens, such as a phone held sideways: let the home screen scroll so the pictures stay readable. */
+  @media (max-height: 560px) {
+    #home { height: auto; min-height: 100%; }
+    #home .group { flex: none; max-height: none; }
+    #home .themes { flex: none; grid-template-rows: 110px; }
+    main { overflow-y: auto; }
+  }
 
   .stage { flex: 1; min-height: 0; display: flex; align-items: center; gap: 8px; }
   .side-arrow { flex: none; width: 48px; height: 72px; display: flex; align-items: center; justify-content: center; }
@@ -78,6 +88,22 @@
   .lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .lines line { stroke: var(--good); stroke-width: 6; stroke-linecap: round; }
 
+  #levels .choices { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }
+  .level { width: min(100%, 340px); padding: 28px 16px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .level b { font-size: 30px; }
+  .level span { font-size: 20px; }
+
+  .memory { flex: 1; min-height: 0; max-height: 640px; display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
+  .memory.six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (orientation: landscape) { .memory, .memory.six { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .flip { container-type: size; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; padding: 6px; overflow: hidden; background: var(--pick); border-color: var(--pick); color: #fff; font-size: 40px; font-weight: 700; }
+  .flip.up { background: var(--card); color: var(--ink); animation: turn .25s ease-out; }
+  .flip.done { border-color: var(--good); background: #e6f6e9; cursor: default; }
+  .flip svg { width: 100%; height: 100%; }
+  .flip span { white-space: nowrap; font-size: clamp(18px, 6vw, 44px); font-size: min(calc(92cqw / var(--chars)), 44cqh, 64px); }
+  .flip > b { font-size: min(48px, 50cqh); }
+  @keyframes turn { from { transform: scaleX(.1); } }
+
   #finish { align-items: center; justify-content: center; text-align: center; }
   #finish .star { width: min(60vw, 34vh, 260px); animation: pop .6s ease-out; }
   @keyframes pop { from { transform: scale(.4) rotate(-30deg); } 70% { transform: scale(1.12); } }
@@ -107,8 +133,9 @@
       </button>
       </div>
     </div>
-    <div class="group">
+    <div class="group games">
       <h2><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10a5 5 0 0 1 5 5l-1 5c-1 3-3 2-5-1H8c-2 3-4 4-5 1l-1-5a5 5 0 0 1 5-5zM7 10v4M5 12h4M16 11h.01M18 13h.01"/></svg>Games</h2>
+      <h3>Matching</h3>
       <div class="themes">
       <button type="button" class="theme" id="theme-colors">
         <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="38" cy="34" r="24" fill="#e0302f"/><circle cx="66" cy="50" r="24" fill="#2670d9"/><circle cx="86" cy="30" r="22" fill="#f6c700"/></svg>
@@ -119,6 +146,21 @@
         <b lang="zh-CN">动物</b>
       </button>
       <button type="button" class="theme" id="theme-sports">
+        <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="60" cy="40" r="34" fill="#fff" stroke="#222" stroke-width="3"/><path d="M60 27L73 36L68 51H52L47 36Z" fill="#222"/><path d="M60 27V7M73 36L92 30M68 51L80 67M52 51L40 67M47 36L28 30" stroke="#222" stroke-width="3" fill="none"/></svg>
+        <b lang="zh-CN">运动</b>
+      </button>
+      </div>
+      <h3>Memory</h3>
+      <div class="themes">
+      <button type="button" class="theme" id="memory-colors">
+        <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="38" cy="34" r="24" fill="#e0302f"/><circle cx="66" cy="50" r="24" fill="#2670d9"/><circle cx="86" cy="30" r="22" fill="#f6c700"/></svg>
+        <b lang="zh-CN">颜色</b>
+      </button>
+      <button type="button" class="theme" id="memory-animals">
+        <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="36" cy="22" r="13" fill="#ba7517"/><circle cx="84" cy="22" r="13" fill="#ba7517"/><circle cx="60" cy="44" r="32" fill="#ef9f27"/><circle cx="48" cy="37" r="4" fill="#222"/><circle cx="72" cy="37" r="4" fill="#222"/><ellipse cx="60" cy="56" rx="14" ry="11" fill="#faeeda"/><circle cx="60" cy="51" r="5" fill="#222"/></svg>
+        <b lang="zh-CN">动物</b>
+      </button>
+      <button type="button" class="theme" id="memory-sports">
         <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="60" cy="40" r="34" fill="#fff" stroke="#222" stroke-width="3"/><path d="M60 27L73 36L68 51H52L47 36Z" fill="#222"/><path d="M60 27V7M73 36L92 30M68 51L80 67M52 51L40 67M47 36L28 30" stroke="#222" stroke-width="3" fill="none"/></svg>
         <b lang="zh-CN">运动</b>
       </button>
@@ -136,6 +178,25 @@
       <div class="col" id="pictures"></div>
       <svg class="lines" id="lines" aria-hidden="true"></svg>
     </div>
+  </section>
+
+  <section id="levels" aria-label="Choose a level" hidden>
+    <div class="bar">
+      <button type="button" class="nav" data-go="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11L12 3l9 8M6 9v11h12V9"/></svg>Home</button>
+      <span class="count" id="levels-theme" lang="zh-CN"></span>
+    </div>
+    <div class="choices">
+      <button type="button" class="level" id="level-4"><b>Level 1</b><span>4 pairs</span></button>
+      <button type="button" class="level" id="level-6"><b>Level 2</b><span>6 pairs</span></button>
+    </div>
+  </section>
+
+  <section id="memory" aria-label="Memory game" hidden>
+    <div class="bar">
+      <button type="button" class="nav" data-go="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11L12 3l9 8M6 9v11h12V9"/></svg>Home</button>
+      <span class="count" id="memory-count" aria-live="polite"></span>
+    </div>
+    <div class="memory" id="memory-board"></div>
   </section>
 
   <section id="cards" aria-label="Flash cards" hidden>
@@ -161,6 +222,7 @@
   <section id="finish" aria-label="Round finished" hidden>
     <svg class="star" viewBox="0 0 100 96" aria-hidden="true"><path d="M50 3L62 34L96 36L70 58L79 92L50 73L21 92L30 58L4 36L38 34Z" fill="#f6b800" stroke="#c98a00" stroke-width="3" stroke-linejoin="round"/></svg>
     <h2 lang="zh-CN">太棒了！</h2>
+    <button type="button" class="nav primary" id="next-level" hidden>Next level &rarr;</button>
     <button type="button" class="nav primary" id="again"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 9a8 8 0 1 0 1 5M20 3v6h-6"/></svg>Play again</button>
     <button type="button" class="nav" data-go="home"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11L12 3l9 8M6 9v11h12V9"/></svg>Home</button>
   </section>
@@ -218,10 +280,10 @@ function shuffle(list) {
 }
 
 // Words missed before are more likely to be drawn; words from the last round are less likely.
-function pickRound() {
+function pickRound(pairs = PAIRS) {
   let pool = theme.words.slice();
   const chosen = [];
-  while (chosen.length < PAIRS && pool.length) {
+  while (chosen.length < pairs && pool.length) {
     const weights = pool.map(w => (1 + 2 * (misses[w.id] || 0)) * (lastIds.includes(w.id) ? 0.35 : 1));
     let r = Math.random() * weights.reduce((a, b) => a + b, 0);
     let i = 0;
@@ -463,10 +525,12 @@ const THEMES = {
   sports: { words: SPORTS, lookAlike: [], draw: a => `<svg viewBox="-2 -3 124 86" aria-hidden="true">${a.art}</svg>`, label: "picture" }
 };
 let theme = THEMES.colors;
+const themeName = () => Object.keys(THEMES).find(name => THEMES[name] === theme);
 
 function show(name) {
   clearTimeout(finishTimer);
-  ["home", "game", "cards", "finish"].forEach(id => { $(id).hidden = id !== name; });
+  clearTimeout(flipTimer);
+  ["home", "game", "levels", "memory", "cards", "finish"].forEach(id => { $(id).hidden = id !== name; });
   if (name === "home") { if (synth) synth.cancel(); stopRecording(); }
 }
 
@@ -489,6 +553,7 @@ function makeTile(word, kind) {
 }
 
 function startRound() {
+  mode = "matching";
   round = pickRound();
   picked = null;
   matched = [];
@@ -549,14 +614,94 @@ function tap(tile) {
   }
   drawLines();
   updateCount();
-  if (matched.length === round.length) {
-    finishTimer = setTimeout(() => {
-      show("finish");
-      // Let the last word finish before the cheer, so the two do not overlap.
-      const wait = player.paused ? 0 : (player.duration - player.currentTime) * 1000 || 0;
-      finishTimer = setTimeout(() => say("太棒了", true), wait);
-    }, 1100);
+  if (matched.length === round.length) finishRound();
+}
+
+function finishRound() {
+  finishTimer = setTimeout(() => {
+    const canLevelUp = mode === "memory" && level === 4;
+    $("next-level").hidden = !canLevelUp;
+    $("again").classList.toggle("primary", !canLevelUp);
+    show("finish");
+    // Let the last word finish before the cheer, so the two do not overlap.
+    const wait = player.paused ? 0 : (player.duration - player.currentTime) * 1000 || 0;
+    finishTimer = setTimeout(() => say("太棒了", true), wait);
+  }, 1100);
+}
+
+// Memory game: find each character card and its picture card. Level is the number of pairs.
+let mode = "matching", level = 4, flipped = [], found = 0, flipTimer = 0;
+
+function chooseLevel() {
+  mode = "memory";
+  $("levels-theme").textContent = $("memory-" + themeName()).textContent.trim();
+  show("levels");
+}
+
+function startMemory(pairs) {
+  mode = "memory";
+  level = pairs;
+  round = pickRound(pairs);
+  flipped = [];
+  found = 0;
+  const cards = shuffle(round.flatMap(word => [{ word, kind: "word" }, { word, kind: "picture" }]));
+  $("memory-board").classList.toggle("six", pairs === 6);
+  $("memory-board").replaceChildren(...cards.map(({ word, kind }, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.dataset.id = word.id;
+    b.dataset.kind = kind;
+    b.dataset.place = i + 1;
+    turnDown(b);
+    b.addEventListener("click", () => flip(b));
+    return b;
+  }));
+  updateFound();
+  show("memory");
+}
+
+function updateFound() { $("memory-count").textContent = found + " / " + level; }
+
+function turnDown(card) {
+  card.className = "flip";
+  card.innerHTML = '<b aria-hidden="true">?</b>';
+  card.setAttribute("aria-label", "Card " + card.dataset.place + ", face down");
+}
+
+function turnUp(card, word) {
+  card.classList.add("up");
+  if (card.dataset.kind === "word") {
+    const text = document.createElement("span");
+    text.lang = "zh-CN";
+    text.textContent = word.zh;
+    text.style.setProperty("--chars", Math.max(2, word.zh.length));
+    card.replaceChildren(text);
+    card.removeAttribute("aria-label");
+    playWord(word);
+  } else {
+    card.innerHTML = theme.draw(word);
+    card.setAttribute("aria-label", word.id + " " + theme.label);
   }
+}
+
+function flip(card) {
+  // Wait while two unmatched cards are still showing.
+  if (flipped.length === 2 || card.classList.contains("up")) return;
+  turnUp(card, round.find(w => w.id === card.dataset.id));
+  flipped.push(card);
+  if (flipped.length < 2) return;
+
+  const [first, second] = flipped;
+  // Ids differ for a wrong pair. Two cards of one word are always one character and one picture.
+  if (first.dataset.id === second.dataset.id) {
+    flipped.forEach(c => { c.classList.add("done"); c.setAttribute("aria-disabled", "true"); });
+    flipped = [];
+    found += 1;
+    updateFound();
+    if (found === level) finishRound();
+    return;
+  }
+  flipTimer = setTimeout(() => { flipped.forEach(turnDown); flipped = []; }, 1500);
 }
 
 function drawLines() {
@@ -615,8 +760,7 @@ function stopRecording() { player.pause(); }
 function playWord(word, kind = "words") {
   stopRecording();
   if (synth) synth.cancel();
-  const themeName = Object.keys(THEMES).find(name => THEMES[name] === theme);
-  player.src = "audio/" + kind + "/" + themeName + "-" + word.id + ".wav";
+  player.src = "audio/" + kind + "/" + themeName() + "-" + word.id + ".wav";
   player.play().catch(error => { if (error.name !== "AbortError") say(word.zh); });
 }
 
@@ -684,7 +828,10 @@ Object.keys(THEMES).forEach(name => $("cards-" + name).addEventListener("click",
 
 new ResizeObserver(drawLines).observe($("board"));
 Object.keys(THEMES).forEach(name => $("theme-" + name).addEventListener("click", () => { theme = THEMES[name]; startRound(); }));
-$("again").addEventListener("click", startRound);
+Object.keys(THEMES).forEach(name => $("memory-" + name).addEventListener("click", () => { theme = THEMES[name]; chooseLevel(); }));
+[4, 6].forEach(pairs => $("level-" + pairs).addEventListener("click", () => startMemory(pairs)));
+$("next-level").addEventListener("click", () => startMemory(6));
+$("again").addEventListener("click", () => mode === "memory" ? startMemory(level) : startRound());
 document.querySelectorAll('[data-go="home"]').forEach(b => b.addEventListener("click", () => show("home")));
 </script>
 </body>
