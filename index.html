@@ -401,60 +401,60 @@ const ANIMALS = [
       line("M20 66V74M36 66V74M54 66V74M72 66V74M88 66V74") +
       `<g fill="#6cc04a" stroke="#39802a" stroke-width="2.5"><circle cx="22" cy="54" r="13"/><circle cx="39" cy="50" r="14"/><circle cx="56" cy="55" r="14"/><circle cx="72" cy="52" r="15"/><circle cx="91" cy="46" r="18"/></g>` +
       eyes(86, 99, 42) + line("M86 53Q92 59 99 53") },
-  { id: "dog", zh: "狗", py: "gǒu", art:
+  { id: "dog", spoken: true, zh: "狗", py: "gǒu", art:
       oval(60, 40, 28, 31, "#e3b071") +
       shape("M38 14Q16 8 18 40Q22 56 34 46Z", "#8a5424") + shape("M82 14Q104 8 102 40Q98 56 86 46Z", "#8a5424") +
       oval(60, 54, 18, 14, "#fbe8cc") + shape("M55 61Q60 80 66 61Z", "#f06b7d") +
       eyes(49, 71, 34, 3.8) + oval(60, 48, 7, 5, INK) + line("M60 52V59M51 58Q55 63 60 59Q65 63 69 58") },
-  { id: "cat", zh: "猫", py: "māo", art:
+  { id: "cat", spoken: true, zh: "猫", py: "māo", art:
       shape("M34 36L32 4L56 20Z", "#9aa1ac") + shape("M86 36L88 4L64 20Z", "#9aa1ac") +
       shape("M38 26L37 12L49 21Z", "#f4a6b4") + shape("M82 26L83 12L71 21Z", "#f4a6b4") +
       oval(60, 46, 31, 28, "#9aa1ac") +
       oval(48, 40, 6, 7, "#8fd14f") + oval(72, 40, 6, 7, "#8fd14f") + oval(48, 40, 2, 6, INK) + oval(72, 40, 2, 6, INK) +
       shape("M55 50H65L60 56Z", "#e8718a") + line("M52 62Q56 65 60 57Q64 65 68 62") +
       line("M40 52L14 47M40 58L16 62M80 52L106 47M80 58L104 62", INK, 1.8) },
-  { id: "rabbit", zh: "兔子", py: "tù zi", art:
+  { id: "rabbit", spoken: true, zh: "兔子", py: "tù zi", art:
       `<g fill="#fff" stroke="#8a8f98" stroke-width="2.5">${oval(47, 21, 9, 20, "#fff")}${oval(73, 21, 9, 20, "#fff")}</g>` +
       oval(47, 21, 4, 14, "#f4a6b4") + oval(73, 21, 4, 14, "#f4a6b4") +
       oval(60, 54, 27, 23, "#fff", `stroke="#8a8f98" stroke-width="2.5"`) +
       eyes(50, 70, 48) + shape("M55 56H65L60 61Z", "#e8718a") +
       line("M52 65Q56 69 60 61Q64 69 68 65") + line("M42 59L24 56M42 64L26 68M78 59L96 56M78 64L94 68", "#8a8f98", 1.5) },
-  { id: "panda", zh: "熊猫", py: "xióng māo", art:
+  { id: "panda", spoken: true, zh: "熊猫", py: "xióng māo", art:
       `<circle cx="36" cy="16" r="13" fill="${INK}"/><circle cx="84" cy="16" r="13" fill="${INK}"/>` +
       oval(60, 43, 34, 33, "#fff", `stroke="${INK}" stroke-width="2.5"`) +
       oval(46, 40, 9, 12, INK, `transform="rotate(35 46 40)"`) + oval(74, 40, 9, 12, INK, `transform="rotate(-35 74 40)"`) +
       `<circle cx="48" cy="38" r="3" fill="#fff"/><circle cx="72" cy="38" r="3" fill="#fff"/>` +
       oval(60, 55, 7, 5, INK) + line("M60 59V63M52 64Q56 69 60 63Q64 69 68 64") },
-  { id: "tiger", zh: "老虎", py: "lǎo hǔ", art:
+  { id: "tiger", spoken: true, zh: "老虎", py: "lǎo hǔ", art:
       `<circle cx="34" cy="18" r="12" fill="#f58a1f"/><circle cx="86" cy="18" r="12" fill="#f58a1f"/><circle cx="34" cy="18" r="5" fill="${INK}"/><circle cx="86" cy="18" r="5" fill="${INK}"/>` +
       oval(60, 43, 35, 33, "#f58a1f") +
       line("M60 12V25M48 14L51 23M72 14L69 23M27 38L40 41M28 52L40 50M93 38L80 41M92 52L80 50", INK, 4.5) +
       oval(60, 59, 19, 14, "#fff") + eyes(48, 72, 36, 3.8) + shape("M53 51H67L60 58Z", INK) +
       line("M60 57V62M51 63Q56 69 60 62Q64 69 69 63") },
-  { id: "fish", zh: "鱼", py: "yú", art:
+  { id: "fish", spoken: true, zh: "鱼", py: "yú", art:
       shape("M32 40L8 18Q16 40 8 62Z", "#e8600c") + shape("M50 20Q66 2 80 20Z", "#e8600c") +
       oval(62, 42, 38, 25, "#ff8c2a") + line("M78 22Q68 42 78 62", "#c24c00") +
       line("M44 34Q52 42 44 50M58 34Q66 42 58 50", "#c24c00") +
       `<circle cx="87" cy="36" r="6" fill="#fff"/><circle cx="88" cy="36" r="3" fill="${INK}"/>` + line("M99 49Q92 52 89 48") +
       `<g fill="none" stroke="#35a7e8" stroke-width="2"><circle cx="108" cy="20" r="4"/><circle cx="112" cy="8" r="3"/></g>` },
-  { id: "snake", zh: "蛇", py: "shé", art:
+  { id: "snake", spoken: true, zh: "蛇", py: "shé", art:
       line("M10 66Q26 80 42 64T72 60Q92 62 88 40Q86 28 88 24", "#4caf50", 13) +
       line("M101 24H111L116 19M111 24L116 29", "#e0302f") +
       oval(92, 23, 15, 12, "#4caf50") + `<circle cx="94" cy="19" r="4" fill="#fff"/><circle cx="95" cy="19" r="2" fill="${INK}"/>` +
       `<g fill="#f6c700"><circle cx="24" cy="70" r="3"/><circle cx="48" cy="60" r="3"/><circle cx="70" cy="60" r="3"/><circle cx="89" cy="48" r="3"/></g>` },
-  { id: "elephant", zh: "大象", py: "dà xiàng", art:
+  { id: "elephant", spoken: true, zh: "大象", py: "dà xiàng", art:
       oval(34, 32, 24, 28, "#8e9bb0") + oval(86, 32, 24, 28, "#8e9bb0") +
       oval(34, 32, 14, 18, "#f4b8c4") + oval(86, 32, 14, 18, "#f4b8c4") +
       oval(60, 32, 24, 27, "#aab6c9") +
       line("M60 42V62Q60 74 76 70", "#aab6c9", 13) +
       line("M47 52Q42 64 34 62M73 52Q76 58 82 58", "#fff", 5) + eyes(50, 70, 28) },
-  { id: "giraffe", zh: "长颈鹿", py: "cháng jǐng lù", art:
+  { id: "giraffe", spoken: true, zh: "长颈鹿", py: "cháng jǐng lù", art:
       shape("M44 80L52 26H70L66 80Z", "#f7c531") +
       line("M56 14V4M70 14V4", "#8a5424", 4) + `<circle cx="56" cy="4" r="4" fill="#8a5424"/><circle cx="70" cy="4" r="4" fill="#8a5424"/>` +
       oval(46, 17, 9, 5, "#f7c531") + oval(66, 24, 17, 13, "#f7c531") + oval(80, 30, 13, 9, "#fbe3a0") +
       `<g fill="#a8642c"><circle cx="58" cy="41" r="5"/><circle cx="55" cy="56" r="6"/><circle cx="61" cy="69" r="5"/><circle cx="50" cy="73" r="4"/></g>` +
       eyes(66, 66, 21) + eyes(85, 85, 28, 1.5) + line("M74 34Q80 37 87 34", INK, 1.8) },
-  { id: "monkey", zh: "猴子", py: "hóu zi", art:
+  { id: "monkey", spoken: true, zh: "猴子", py: "hóu zi", art:
       `<circle cx="27" cy="40" r="15" fill="#8a5424"/><circle cx="93" cy="40" r="15" fill="#8a5424"/><circle cx="27" cy="40" r="8" fill="#f2c9a0"/><circle cx="93" cy="40" r="8" fill="#f2c9a0"/>` +
       oval(60, 40, 31, 35, "#8a5424") +
       `<circle cx="49" cy="35" r="13" fill="#f2c9a0"/><circle cx="71" cy="35" r="13" fill="#f2c9a0"/>` + oval(60, 55, 23, 18, "#f2c9a0") +
@@ -782,16 +782,29 @@ const alike = (a, b) => theme.lookAlike.some(pair => pair.includes(a.id) && pair
 
 function startQuiz() {
   mode = "quiz";
-  // A new quiz never repeats the words of the one before in the same theme.
+  // Words learned by sound and picture only (spoken) never appear as characters.
+  const readable = theme.words.filter(w => !w.spoken);
+  const needsCharacters = ([given, pick]) => given === "word" || pick === "word";
   const before = lastQuiz[themeName()] || [];
-  const words = shuffle(theme.words.filter(w => !before.includes(w.id))).slice(0, QUESTION_KINDS.length);
-  lastQuiz[themeName()] = words.map(w => w.id);
-  questions = words.map((word, i) => {
+  const used = [];
+  const chosen = [];
+  // Questions that show characters choose first, so they always have enough words to use.
+  QUESTION_KINDS.map((kind, i) => [kind, i]).sort((x, y) => needsCharacters(y[0]) - needsCharacters(x[0])).forEach(([kind, i]) => {
+    const open = (needsCharacters(kind) ? readable : theme.words).filter(w => !used.includes(w));
+    // A new quiz avoids the words of the one before when it can.
+    const fresh = open.filter(w => !before.includes(w.id));
+    const word = shuffle(fresh.length ? fresh : open)[0];
+    used.push(word);
+    chosen[i] = word;
+  });
+  lastQuiz[themeName()] = chosen.map(w => w.id);
+  questions = chosen.map((word, i) => {
+    const [given, pick] = QUESTION_KINDS[i];
     const choices = [word];
-    shuffle(theme.words).forEach(other => {
+    shuffle(pick === "word" ? readable : theme.words).forEach(other => {
       if (choices.length < 3 && other !== word && !choices.some(c => alike(c, other))) choices.push(other);
     });
-    return { word, given: QUESTION_KINDS[i][0], pick: QUESTION_KINDS[i][1], choices: shuffle(choices) };
+    return { word, given, pick, choices: shuffle(choices) };
   });
   questionIndex = 0;
   quizMissed = new Set();
@@ -871,10 +884,13 @@ function showPractice(words) {
     const row = document.createElement("div");
     row.className = "row";
     row.innerHTML = theme.draw(word) + '<span class="zh" lang="zh-CN"></span><span class="py" lang="zh-Latn"></span><button type="button">' + SPEAKER + "</button>";
-    row.querySelector(".zh").textContent = word.zh;
-    row.querySelector(".py").append(...colorPinyin(word.py));
+    // Words learned by sound only show a picture and a speaker, without characters or pinyin.
+    if (!word.spoken) {
+      row.querySelector(".zh").textContent = word.zh;
+      row.querySelector(".py").append(...colorPinyin(word.py));
+    }
     const b = row.querySelector("button");
-    b.setAttribute("aria-label", "Play " + word.zh);
+    b.setAttribute("aria-label", "Play " + (word.spoken ? word.id : word.zh));
     b.querySelector("svg").setAttribute("width", 24);
     b.querySelector("svg").setAttribute("height", 24);
     b.addEventListener("click", () => playWord(word));
