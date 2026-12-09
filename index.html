@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chinese Match Game</title>
-<meta name="claude:search" content="Flash cards and a quiz, and matching and memory games for children learning to read simplified Chinese. Players tap a Chinese color, animal or sport word and then the matching cartoon picture, hear the word read in Mandarin, and earn a star. Bright, large buttons for phones, tablets and computers.">
+<meta name="claude:search" content="Flash cards and a quiz, and matching and memory games for children learning to read simplified Chinese. Players tap a Chinese color, animal or sport word and then the matching cartoon picture, hear the word read in Mandarin, and earn a star. Topics: colors, animals, sports, days of the week, months and years. Bright, large buttons for phones, tablets and computers.">
 <style>
   /* One bright light theme so paint colors always look the same. Layout: one full screen, words left, pictures right. */
   :root {
@@ -38,22 +38,19 @@
   button:focus-visible { outline: 4px solid var(--ink); outline-offset: 2px; }
   svg { display: block; }
 
-  #home { gap: 16px; }
-  .group { flex: 1; min-height: 0; max-height: 300px; display: flex; flex-direction: column; gap: 8px; }
-  #home { justify-content: center; }
-  .group h2 { display: flex; align-items: center; gap: 8px; font-size: 22px; }
-  .group.games { flex: 2; max-height: 520px; }
-  .group h3 { font-size: 17px; }
-  .themes { flex: 1; min-height: 0; display: grid; gap: 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+  #home { gap: 14px; justify-content: center; }
+  .activity { flex: 1; min-height: 0; max-height: 150px; display: flex; align-items: center; gap: 20px; padding: 8px 24px; font-size: clamp(22px, 4vh, 30px); font-weight: 700; text-align: left; }
+  .activity svg { flex: none; width: 48px; height: 48px; }
+  #topics .title { font-size: 22px; font-weight: 700; }
+  .themes { flex: 1; min-height: 0; max-height: 460px; display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
   .theme { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 0; padding: 8px; overflow: hidden; }
   .theme svg { flex: 1; min-height: 0; width: 100%; max-height: 110px; }
   .theme b { font-size: clamp(20px, 4vh, 32px); }
-
-  /* Short screens, such as a phone held sideways: let the home screen scroll so the pictures stay readable. */
+  /* Short screens, such as a phone held sideways: let the screen scroll so the pictures stay readable. */
   @media (max-height: 640px) {
-    #home { height: auto; min-height: 100%; }
-    #home .group { flex: none; max-height: none; }
-    #home .themes { flex: none; grid-template-rows: 110px; }
+    #home, #topics { height: auto; min-height: 100%; }
+    .activity { flex: none; min-height: 84px; }
+    .themes { flex: none; grid-template-rows: repeat(2, 150px); }
   }
 
   .stage { flex: 1; min-height: 0; display: flex; align-items: center; gap: 8px; }
@@ -95,7 +92,9 @@
 
   .memory { flex: 1; min-height: 0; max-height: 640px; display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
   .memory.six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  @media (orientation: landscape) { .memory, .memory.six { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  /* Calendar pictures need wider cards, so six pairs use two columns on a tall screen. */
+  .memory.six.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (orientation: landscape) { .memory, .memory.six, .memory.six.wide { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .flip { container-type: size; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; padding: 6px; overflow: hidden; background: var(--pick); border-color: var(--pick); color: #fff; font-size: 40px; font-weight: 700; }
   .flip.up { background: var(--card); color: var(--ink); animation: turn .25s ease-out; }
   .flip.done { border-color: var(--good); background: #e6f6e9; cursor: default; }
@@ -139,73 +138,18 @@
 <body>
 <main>
   <section id="home" aria-label="Choose an activity">
-    <div class="group">
-      <h2><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/></svg>Flash cards</h2>
-      <div class="themes">
-      <button type="button" class="theme" id="cards-colors">
-        <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="38" cy="34" r="24" fill="#e0302f"/><circle cx="66" cy="50" r="24" fill="#2670d9"/><circle cx="86" cy="30" r="22" fill="#f6c700"/></svg>
-        <b lang="zh-CN">颜色</b>
-      </button>
-      <button type="button" class="theme" id="cards-animals">
-        <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="36" cy="22" r="13" fill="#ba7517"/><circle cx="84" cy="22" r="13" fill="#ba7517"/><circle cx="60" cy="44" r="32" fill="#ef9f27"/><circle cx="48" cy="37" r="4" fill="#222"/><circle cx="72" cy="37" r="4" fill="#222"/><ellipse cx="60" cy="56" rx="14" ry="11" fill="#faeeda"/><circle cx="60" cy="51" r="5" fill="#222"/></svg>
-        <b lang="zh-CN">动物</b>
-      </button>
-      <button type="button" class="theme" id="cards-sports">
-        <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="60" cy="40" r="34" fill="#fff" stroke="#222" stroke-width="3"/><path d="M60 27L73 36L68 51H52L47 36Z" fill="#222"/><path d="M60 27V7M73 36L92 30M68 51L80 67M52 51L40 67M47 36L28 30" stroke="#222" stroke-width="3" fill="none"/></svg>
-        <b lang="zh-CN">运动</b>
-      </button>
-      </div>
+    <button type="button" class="activity" data-activity="cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/></svg>Flash cards</button>
+    <button type="button" class="activity" data-activity="quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 17.5h.01"/></svg>Quiz</button>
+    <button type="button" class="activity" data-activity="matching"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.5 6L16.5 18M7.5 18L16.5 6"/></svg>Matching game</button>
+    <button type="button" class="activity" data-activity="memory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>Memory game</button>
+  </section>
+
+  <section id="topics" aria-label="Choose a topic" hidden>
+    <div class="bar">
+      <button type="button" class="nav" data-go="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11L12 3l9 8M6 9v11h12V9"/></svg>Home</button>
+      <span class="title" id="topics-title"></span>
     </div>
-    <div class="group">
-      <h2><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 17.5h.01"/></svg>Quiz</h2>
-      <div class="themes">
-      <button type="button" class="theme" id="quiz-colors">
-        <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="38" cy="34" r="24" fill="#e0302f"/><circle cx="66" cy="50" r="24" fill="#2670d9"/><circle cx="86" cy="30" r="22" fill="#f6c700"/></svg>
-        <b lang="zh-CN">颜色</b>
-      </button>
-      <button type="button" class="theme" id="quiz-animals">
-        <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="36" cy="22" r="13" fill="#ba7517"/><circle cx="84" cy="22" r="13" fill="#ba7517"/><circle cx="60" cy="44" r="32" fill="#ef9f27"/><circle cx="48" cy="37" r="4" fill="#222"/><circle cx="72" cy="37" r="4" fill="#222"/><ellipse cx="60" cy="56" rx="14" ry="11" fill="#faeeda"/><circle cx="60" cy="51" r="5" fill="#222"/></svg>
-        <b lang="zh-CN">动物</b>
-      </button>
-      <button type="button" class="theme" id="quiz-sports">
-        <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="60" cy="40" r="34" fill="#fff" stroke="#222" stroke-width="3"/><path d="M60 27L73 36L68 51H52L47 36Z" fill="#222"/><path d="M60 27V7M73 36L92 30M68 51L80 67M52 51L40 67M47 36L28 30" stroke="#222" stroke-width="3" fill="none"/></svg>
-        <b lang="zh-CN">运动</b>
-      </button>
-      </div>
-    </div>
-    <div class="group games">
-      <h2><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10a5 5 0 0 1 5 5l-1 5c-1 3-3 2-5-1H8c-2 3-4 4-5 1l-1-5a5 5 0 0 1 5-5zM7 10v4M5 12h4M16 11h.01M18 13h.01"/></svg>Games</h2>
-      <h3>Matching</h3>
-      <div class="themes">
-      <button type="button" class="theme" id="theme-colors">
-        <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="38" cy="34" r="24" fill="#e0302f"/><circle cx="66" cy="50" r="24" fill="#2670d9"/><circle cx="86" cy="30" r="22" fill="#f6c700"/></svg>
-        <b lang="zh-CN">颜色</b>
-      </button>
-      <button type="button" class="theme" id="theme-animals">
-        <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="36" cy="22" r="13" fill="#ba7517"/><circle cx="84" cy="22" r="13" fill="#ba7517"/><circle cx="60" cy="44" r="32" fill="#ef9f27"/><circle cx="48" cy="37" r="4" fill="#222"/><circle cx="72" cy="37" r="4" fill="#222"/><ellipse cx="60" cy="56" rx="14" ry="11" fill="#faeeda"/><circle cx="60" cy="51" r="5" fill="#222"/></svg>
-        <b lang="zh-CN">动物</b>
-      </button>
-      <button type="button" class="theme" id="theme-sports">
-        <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="60" cy="40" r="34" fill="#fff" stroke="#222" stroke-width="3"/><path d="M60 27L73 36L68 51H52L47 36Z" fill="#222"/><path d="M60 27V7M73 36L92 30M68 51L80 67M52 51L40 67M47 36L28 30" stroke="#222" stroke-width="3" fill="none"/></svg>
-        <b lang="zh-CN">运动</b>
-      </button>
-      </div>
-      <h3>Memory</h3>
-      <div class="themes">
-      <button type="button" class="theme" id="memory-colors">
-        <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="38" cy="34" r="24" fill="#e0302f"/><circle cx="66" cy="50" r="24" fill="#2670d9"/><circle cx="86" cy="30" r="22" fill="#f6c700"/></svg>
-        <b lang="zh-CN">颜色</b>
-      </button>
-      <button type="button" class="theme" id="memory-animals">
-        <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="36" cy="22" r="13" fill="#ba7517"/><circle cx="84" cy="22" r="13" fill="#ba7517"/><circle cx="60" cy="44" r="32" fill="#ef9f27"/><circle cx="48" cy="37" r="4" fill="#222"/><circle cx="72" cy="37" r="4" fill="#222"/><ellipse cx="60" cy="56" rx="14" ry="11" fill="#faeeda"/><circle cx="60" cy="51" r="5" fill="#222"/></svg>
-        <b lang="zh-CN">动物</b>
-      </button>
-      <button type="button" class="theme" id="memory-sports">
-        <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="60" cy="40" r="34" fill="#fff" stroke="#222" stroke-width="3"/><path d="M60 27L73 36L68 51H52L47 36Z" fill="#222"/><path d="M60 27V7M73 36L92 30M68 51L80 67M52 51L40 67M47 36L28 30" stroke="#222" stroke-width="3" fill="none"/></svg>
-        <b lang="zh-CN">运动</b>
-      </button>
-      </div>
-    </div>
+    <div class="themes" id="topic-buttons"></div>
   </section>
 
   <section id="game" aria-label="Matching game" hidden>
@@ -569,10 +513,81 @@ const SPORTS = [
       `<g>${oval(34, 12, 7, 5, "#e0302f")}${oval(84, 16, 7, 5, "#1d6fe0")}${oval(36, 72, 8, 5, "#f6c700")}${oval(78, 68, 8, 5, "#8b3fc4")}${oval(92, 44, 6, 4, "#f08224")}${oval(22, 44, 6, 4, "#27a343")}</g>` }
 ];
 
+// Calendar pictures for days, weekdays, months and years. Today is always Wednesday the 14th, and this year is 2026.
+const CAL_INK = "#14213d", CAL_LINE = "#9aa9bf", CAL_RED = "#e24b4a", CAL_ARROW = "#d85a30";
+const arrowRight = (x1, x2, y) => {
+  const d = x2 > x1 ? 1 : -1;
+  return `<path d="M${x1} ${y}H${x2 - d * 9}" fill="none" stroke="${CAL_ARROW}" stroke-width="4" stroke-linecap="round"/><path d="M${x2} ${y}L${x2 - d * 11} ${y - 7}V${y + 7}Z" fill="${CAL_ARROW}"/>`;
+};
+const caption = (text, y) => `<text x="130" y="${y}" text-anchor="middle" font-size="28" font-weight="700" fill="${CAL_INK}">${text}</text>`;
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const WEEKS = [[5, 6, 7, 8, 9, 10, 11], [12, 13, 14, 15, 16, 17, 18], [19, 20, 21, 22, 23, 24, 25]];
+function calendarPicture(word) {
+  const { to, column } = word;
+  const W = 36, H = 34, X = 4, Y = 28;
+  const cell = n => { for (let r = 0; r < 3; r++) { const i = WEEKS[r].indexOf(n); if (i >= 0) return [X + i * W, Y + r * H]; } };
+  let svg = `<svg viewBox="0 0 260 172" aria-hidden="true"><rect x="${X}" y="2" width="${W * 7}" height="26" rx="5" fill="#378add"/>`;
+  WEEKDAYS.forEach((d, i) => { svg += `<text x="${X + i * W + W / 2}" y="21" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">${d}</text>`; });
+  WEEKS.forEach((row, r) => row.forEach((n, i) => {
+    const x = X + i * W, y = Y + r * H;
+    const fill = column === i ? "#b5d4f4" : to === n ? "#fac775" : "#fff";
+    svg += `<rect x="${x}" y="${y}" width="${W}" height="${H}" fill="${fill}" stroke="${CAL_LINE}" stroke-width="1"/><text x="${x + W / 2}" y="${y + 25}" text-anchor="middle" font-size="23" fill="${CAL_INK}">${n}</text>`;
+  }));
+  if (column === undefined) {
+    const [cx, cy] = cell(14);
+    svg += `<rect x="${cx + 2}" y="${cy + 2}" width="${W - 4}" height="${H - 4}" fill="none" stroke="${CAL_RED}" stroke-width="3.5"/>`;
+    if (to !== undefined) { const [tx] = cell(to); svg += arrowRight(cx + W / 2, tx + W / 2 + (tx > cx ? -3 : 3), cy + H - 4); }
+  }
+  return svg + caption(word.en, 162) + "</svg>";
+}
+function yearsPicture(word) {
+  const years = [2024, 2025, 2026, 2027, 2028], W = 51, X = 2;
+  let svg = '<svg viewBox="0 0 260 124" aria-hidden="true">';
+  years.forEach((y, i) => { svg += `<rect x="${X + i * W}" y="12" width="${W}" height="50" fill="${y === word.to ? "#fac775" : "#fff"}" stroke="${CAL_LINE}" stroke-width="1"/><text x="${X + i * W + W / 2}" y="44" text-anchor="middle" font-size="18" fill="${CAL_INK}">${y}</text>`; });
+  svg += `<ellipse cx="${X + 2 * W + W / 2}" cy="37" rx="${W / 2 + 2}" ry="29" fill="none" stroke="${CAL_RED}" stroke-width="3.5"/>`;
+  if (word.to) svg += arrowRight(X + 2 * W + W / 2, X + years.indexOf(word.to) * W + W / 2 + (word.to > 2026 ? -3 : 3), 78);
+  return svg + caption(word.en, 114) + "</svg>";
+}
+function pagePicture(word) {
+  const big = String(word.page);
+  return `<svg viewBox="0 0 260 142" aria-hidden="true"><rect x="78" y="4" width="104" height="94" rx="9" fill="#fff" stroke="${CAL_LINE}" stroke-width="2"/><path d="M78 13a9 9 0 0 1 9-9h86a9 9 0 0 1 9 9v13H78Z" fill="${CAL_RED}"/><text x="130" y="${big.length > 2 ? 76 : 80}" text-anchor="middle" font-size="${big.length > 2 ? 38 : 50}" font-weight="700" fill="${CAL_INK}">${big}</text>${caption(word.en, 134)}</svg>`;
+}
+const drawTime = word => word.page ? pagePicture(word) : word.years ? yearsPicture(word) : calendarPicture(word);
+
+const DAYS = [
+  { id: "today", zh: "今天", py: "jīn tiān", en: "Today" },
+  { id: "tomorrow", zh: "明天", py: "míng tiān", en: "Tomorrow", to: 15 },
+  { id: "yesterday", zh: "昨天", py: "zuó tiān", en: "Yesterday", to: 13 },
+  { id: "twoago", zh: "前天", py: "qián tiān", en: "2 days ago", to: 12 },
+  { id: "twoahead", zh: "后天", py: "hòu tiān", en: "In 2 days", to: 16 },
+  { id: "monday", zh: "星期一", py: "xīng qī yī", en: "Mon", column: 0 },
+  { id: "tuesday", zh: "星期二", py: "xīng qī èr", en: "Tue", column: 1 },
+  { id: "wednesday", zh: "星期三", py: "xīng qī sān", en: "Wed", column: 2 },
+  { id: "thursday", zh: "星期四", py: "xīng qī sì", en: "Thu", column: 3 },
+  { id: "friday", zh: "星期五", py: "xīng qī wǔ", en: "Fri", column: 4 },
+  { id: "saturday", zh: "星期六", py: "xīng qī liù", en: "Sat", column: 5 },
+  { id: "sunday", zh: "星期日", py: "xīng qī rì", en: "Sun", column: 6 }
+];
+const MONTHS = [
+  ["january", "一月", "yī yuè", "January"], ["february", "二月", "èr yuè", "February"], ["march", "三月", "sān yuè", "March"],
+  ["april", "四月", "sì yuè", "April"], ["may", "五月", "wǔ yuè", "May"], ["june", "六月", "liù yuè", "June"],
+  ["july", "七月", "qī yuè", "July"], ["august", "八月", "bā yuè", "August"], ["september", "九月", "jiǔ yuè", "September"],
+  ["october", "十月", "shí yuè", "October"], ["november", "十一月", "shí yī yuè", "November"], ["december", "十二月", "shí èr yuè", "December"]
+].map(([id, zh, py, en], i) => ({ id, zh, py, en, page: i + 1 })).concat([
+  { id: "thisyear", zh: "今年", py: "jīn nián", en: "This year", years: true },
+  { id: "nextyear", zh: "明年", py: "míng nián", en: "Next year", years: true, to: 2027 },
+  { id: "lastyear", zh: "去年", py: "qù nián", en: "Last year", years: true, to: 2025 },
+  { id: "twoyearsago", zh: "前年", py: "qián nián", en: "2 years ago", years: true, to: 2024 },
+  // The computer voice reads the digits one by one, the way the class says it.
+  { id: "y2026", zh: "2026年", py: "èr líng èr liù nián", en: "2026", page: 2026, say: "二零二六年" }
+]);
+
 const THEMES = {
-  colors: { words: COLORS, lookAlike: [["gray", "silver"], ["yellow", "gold"]], draw: splat, label: "paint" },
-  animals: { words: ANIMALS, lookAlike: [["cat", "tiger"]], draw: a => `<svg viewBox="-2 -3 124 86" aria-hidden="true">${a.art}</svg>`, label: "picture" },
-  sports: { words: SPORTS, lookAlike: [], draw: a => `<svg viewBox="-2 -3 124 86" aria-hidden="true">${a.art}</svg>`, label: "picture" }
+  colors: { title: "颜色", thumb: `<svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="38" cy="34" r="24" fill="#e0302f"/><circle cx="66" cy="50" r="24" fill="#2670d9"/><circle cx="86" cy="30" r="22" fill="#f6c700"/></svg>`, words: COLORS, lookAlike: [["gray", "silver"], ["yellow", "gold"]], draw: splat, label: "paint" },
+  animals: { title: "动物", thumb: `<svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="36" cy="22" r="13" fill="#ba7517"/><circle cx="84" cy="22" r="13" fill="#ba7517"/><circle cx="60" cy="44" r="32" fill="#ef9f27"/><circle cx="48" cy="37" r="4" fill="#222"/><circle cx="72" cy="37" r="4" fill="#222"/><ellipse cx="60" cy="56" rx="14" ry="11" fill="#faeeda"/><circle cx="60" cy="51" r="5" fill="#222"/></svg>`, words: ANIMALS, lookAlike: [["cat", "tiger"]], draw: a => `<svg viewBox="-2 -3 124 86" aria-hidden="true">${a.art}</svg>`, label: "picture" },
+  sports: { title: "运动", thumb: `<svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="60" cy="40" r="34" fill="#fff" stroke="#222" stroke-width="3"/><path d="M60 27L73 36L68 51H52L47 36Z" fill="#222"/><path d="M60 27V7M73 36L92 30M68 51L80 67M52 51L40 67M47 36L28 30" stroke="#222" stroke-width="3" fill="none"/></svg>`, words: SPORTS, lookAlike: [], draw: a => `<svg viewBox="-2 -3 124 86" aria-hidden="true">${a.art}</svg>`, label: "picture" },
+  days: { title: "天", thumb: `<svg viewBox="0 0 120 80" aria-hidden="true"><rect x="12" y="6" width="96" height="68" rx="8" fill="#fff" stroke="#9aa9bf" stroke-width="3"/><path d="M12 14a8 8 0 0 1 8-8h80a8 8 0 0 1 8 8v12H12Z" fill="#378add"/><g fill="none" stroke="#c9d8ee" stroke-width="2"><path d="M44 26V74M76 26V74M12 42H108M12 58H108"/></g><rect x="45" y="43" width="30" height="15" fill="none" stroke="#e24b4a" stroke-width="3.5"/></svg>`, words: DAYS, lookAlike: [], draw: drawTime, label: "calendar", wide: true },
+  months: { title: "月/年", thumb: `<svg viewBox="0 0 120 80" aria-hidden="true"><rect x="30" y="6" width="60" height="68" rx="8" fill="#fff" stroke="#9aa9bf" stroke-width="3"/><path d="M30 14a8 8 0 0 1 8-8h44a8 8 0 0 1 8 8v14H30Z" fill="#e24b4a"/><text x="60" y="62" text-anchor="middle" font-size="30" font-weight="700" fill="#14213d">12</text></svg>`, words: MONTHS, lookAlike: [["thisyear", "y2026"]], draw: drawTime, label: "calendar", wide: true }
 };
 let theme = THEMES.colors;
 const themeName = () => Object.keys(THEMES).find(name => THEMES[name] === theme);
@@ -582,7 +597,7 @@ function show(name) {
   clearTimeout(flipTimer);
   clearTimeout(quizTimer);
   document.querySelector("main").scrollTop = 0;
-  ["home", "game", "levels", "memory", "quiz", "cards", "finish"].forEach(id => { $(id).hidden = id !== name; });
+  ["home", "topics", "game", "levels", "memory", "quiz", "cards", "finish"].forEach(id => { $(id).hidden = id !== name; });
   if (name === "home") { if (synth) synth.cancel(); stopRecording(); }
 }
 
@@ -688,7 +703,7 @@ let mode = "matching", level = 4, flipped = [], found = 0, flipTimer = 0;
 
 function chooseLevel() {
   mode = "memory";
-  $("levels-theme").textContent = $("memory-" + themeName()).textContent.trim();
+  $("levels-theme").textContent = theme.title;
   show("levels");
 }
 
@@ -700,6 +715,7 @@ function startMemory(pairs) {
   found = 0;
   const cards = shuffle(round.flatMap(word => [{ word, kind: "word" }, { word, kind: "picture" }]));
   $("memory-board").classList.toggle("six", pairs === 6);
+  $("memory-board").classList.toggle("wide", !!theme.wide);
   $("memory-board").replaceChildren(...cards.map(({ word, kind }, i) => {
     const b = document.createElement("button");
     b.type = "button";
@@ -944,7 +960,7 @@ function playWord(word, kind = "words") {
   stopRecording();
   if (synth) synth.cancel();
   player.src = "audio/" + kind + "/" + themeName() + "-" + word.id + ".wav";
-  player.play().catch(error => { if (error.name !== "AbortError") say(word.zh); });
+  player.play().catch(error => { if (error.name !== "AbortError") say(word.say || word.zh); });
 }
 
 // Pinyin colors: black = initial, red = final (韵母), blue = the ㄧ ㄨ ㄩ sounds,
@@ -1007,14 +1023,32 @@ $("side-next").addEventListener("click", () => turn(1));
 $("word-back").addEventListener("click", () => move(-1));
 $("word-next").addEventListener("click", () => cardIndex === deck.length - 1 ? startQuiz() : move(1));
 $("listen").addEventListener("click", () => playWord(deck[cardIndex], side === 2 ? "pinyin" : "words"));
-Object.keys(THEMES).forEach(name => $("cards-" + name).addEventListener("click", () => { theme = THEMES[name]; startCards(); }));
 
 new ResizeObserver(drawLines).observe($("board"));
-Object.keys(THEMES).forEach(name => $("theme-" + name).addEventListener("click", () => { theme = THEMES[name]; startRound(); }));
-Object.keys(THEMES).forEach(name => $("memory-" + name).addEventListener("click", () => { theme = THEMES[name]; chooseLevel(); }));
 [4, 6].forEach(pairs => $("level-" + pairs).addEventListener("click", () => startMemory(pairs)));
 $("next-level").addEventListener("click", () => startMemory(6));
-Object.keys(THEMES).forEach(name => $("quiz-" + name).addEventListener("click", () => { theme = THEMES[name]; startQuiz(); }));
+// Home: pick an activity, then a topic.
+const ACTIVITIES = {
+  cards: { label: "Flash cards", start: () => startCards() },
+  quiz: { label: "Quiz", start: () => startQuiz() },
+  matching: { label: "Matching game", start: () => startRound() },
+  memory: { label: "Memory game", start: () => chooseLevel() }
+};
+let activity = "cards";
+$("topic-buttons").replaceChildren(...Object.keys(THEMES).map(name => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "theme";
+  b.innerHTML = THEMES[name].thumb + '<b lang="zh-CN"></b>';
+  b.querySelector("b").textContent = THEMES[name].title;
+  b.addEventListener("click", () => { theme = THEMES[name]; ACTIVITIES[activity].start(); });
+  return b;
+}));
+document.querySelectorAll("[data-activity]").forEach(b => b.addEventListener("click", () => {
+  activity = b.dataset.activity;
+  $("topics-title").textContent = ACTIVITIES[activity].label;
+  show("topics");
+}));
 $("again").addEventListener("click", () => mode === "quiz" ? startQuiz() : mode === "memory" ? startMemory(level) : startRound());
 document.querySelectorAll('[data-go="home"]').forEach(b => b.addEventListener("click", () => show("home")));
 </script>
