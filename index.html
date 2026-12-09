@@ -429,86 +429,86 @@ const racket = (cx, cy, hx, hy, color) => line(`M${hx} ${hy}L${cx} ${cy}`, color
 const ground = color => rect(2, 74, 116, 5, color, 2.5);
 
 const SPORTS = [
-  { id: "baseball", zh: "打棒球", py: "dǎ bàng qiú", art: ground("#c98b4a") +
+  { id: "baseball", spoken: true, zh: "打棒球", py: "dǎ bàng qiú", art: ground("#c98b4a") +
       kid({ head: [52, 20], hip: [52, 50], shirt: "#e0302f", hat: "#1d4f9c", arms: [[[44, 40], [36, 28]], [[48, 40], [36, 28]]], legs: [[[42, 62], [38, 73]], [[62, 62], [66, 73]]] }) +
       line("M37 31L18 6", "#b5752f", 7) +
       dot(98, 30, 9, "#fff", `stroke="${INK}" stroke-width="1.5"`) + line("M92 24Q97 30 92 36M104 24Q99 30 104 36", "#e0302f", 1.5) + line("M112 24H118M111 32H118", "#8a8f98", 2) },
-  { id: "basketball", zh: "打篮球", py: "dǎ lán qiú", art: ground("#d9a066") +
+  { id: "basketball", spoken: true, zh: "打篮球", py: "dǎ lán qiú", art: ground("#d9a066") +
       rect(100, 6, 4, 68, "#8a8f98") + rect(94, 2, 16, 22, "#cfe0f7", 2) + line("M76 20H98", "#e8600c", 4) + line("M78 22L82 34H92L96 22M85 22V34M80 28H94", "#8a8f98", 1.2) +
       kid({ head: [38, 22], hip: [36, 50], shirt: "#8b3fc4", arms: [[[24, 38], [18, 28]], [[50, 40], [60, 46]]], legs: [[[28, 62], [24, 73]], [[46, 61], [46, 73]]] }) +
       dot(64, 55, 11, "#f08224", `stroke="${INK}" stroke-width="1.5"`) + line("M53 55H75M64 44V66M57 47Q63 55 57 63M71 47Q65 55 71 63", INK, 1.2) },
-  { id: "volleyball", zh: "打排球", py: "dǎ pái qiú", art: ground("#ecd08c") +
+  { id: "volleyball", spoken: true, zh: "打排球", py: "dǎ pái qiú", art: ground("#ecd08c") +
       line("M94 28V74", "#6b6f76", 4) + rect(94, 28, 24, 22, "#fff") + line("M94 28H118M94 35H118M94 42H118M94 50H118M102 28V50M110 28V50", "#6b6f76", 1.2) +
       kid({ head: [40, 32], hip: [38, 54], shirt: "#27a343", arms: [[[52, 34], [58, 22]], [[46, 30], [52, 18]]], legs: [[[28, 64], [26, 73]], [[50, 63], [50, 73]]] }) +
       dot(66, 12, 11, "#fff", `stroke="#1d6fe0" stroke-width="2"`) + line("M56 9Q66 14 70 2M76 13Q66 12 62 22M60 20Q66 14 59 5", "#1d6fe0", 1.8) },
-  { id: "badminton", zh: "打羽毛球", py: "dǎ yǔ máo qiú", art: ground("#3d9b6a") +
+  { id: "badminton", spoken: true, zh: "打羽毛球", py: "dǎ yǔ máo qiú", art: ground("#3d9b6a") +
       kid({ head: [40, 22], hip: [38, 50], shirt: "#e0507e", arms: [[[56, 30], [66, 28]], [[28, 40], [20, 36]]], legs: [[[28, 62], [24, 73]], [[50, 60], [54, 73]]] }) +
       racket(82, 20, 66, 28, "#1d6fe0") +
       shape("M99 40L116 30L118 48L102 48Z", "#fff", `stroke="#4a5568" stroke-width="1.5" stroke-linejoin="round"`) + line("M101 44L117 36M102 46L118 43", "#4a5568", 1) + dot(100, 46, 5, "#e0302f") },
-  { id: "tennis", zh: "打网球", py: "dǎ wǎng qiú", art: ground("#c8643c") +
+  { id: "tennis", spoken: true, zh: "打网球", py: "dǎ wǎng qiú", art: ground("#c8643c") +
       kid({ head: [40, 20], hip: [38, 49], shirt: "#ff8514", hat: "#1d4f9c", arms: [[[54, 38], [66, 40]], [[28, 38], [20, 46]]], legs: [[[28, 62], [22, 73]], [[50, 60], [56, 73]]] }) +
       racket(82, 34, 66, 40, "#14213d") +
       dot(108, 24, 7.5, "#d7ee1f", `stroke="#6b7a00" stroke-width="1.5"`) + line("M103 19Q109 24 103 29", "#fff", 1.5) },
-  { id: "football", zh: "打橄榄球", py: "dǎ gǎn lǎn qiú", art: ground("#2f9e44") +
+  { id: "football", spoken: true, zh: "打橄榄球", py: "dǎ gǎn lǎn qiú", art: ground("#2f9e44") +
       kid({ head: [58, 20], neck: [54, 30], hip: [46, 52], shirt: "#c92a2a", pants: "#d8dce2", hat: "#c92a2a", arms: [[[62, 46], [72, 42]], [[40, 40], [30, 34]]], legs: [[[32, 60], [18, 68]], [[62, 60], [62, 73]]] }) +
       line("M61 21H70M60 26H69M70 17V27", "#8a8f98", 2) +
       oval(78, 42, 15, 9, "#8a4a20", `transform="rotate(-20 78 42)" stroke="#4a2a12" stroke-width="1.5"`) + line("M71 45L85 39M74 41L76 47M78 39L80 45M82 37L84 43", "#fff", 1.5) },
-  { id: "pingpong", zh: "打乒乓球", py: "dǎ pīng pāng qiú", art:
+  { id: "pingpong", spoken: true, zh: "打乒乓球", py: "dǎ pīng pāng qiú", art:
       kid({ head: [24, 20], hip: [22, 52], shirt: "#f0a500", arms: [[[34, 40], [46, 36]]], legs: [[[18, 64], [14, 76]], [[28, 64], [30, 76]]] }) +
       line("M50 54V77M106 54V77", "#4a5568", 4) + rect(38, 46, 80, 8, "#157f52", 1) + line("M40 48H116", "#fff", 1) + rect(77, 34, 3, 13, "#4a5568") + line("M78.5 36V46", "#fff", 1.5) +
       line("M45 37L50 32", "#b5752f", 5) + dot(56, 25, 10, "#e0302f") + dot(96, 24, 5, "#ff9f1a") + line("M104 20L112 16M104 27H113", "#8a8f98", 1.8) },
-  { id: "golf", zh: "打高尔夫球", py: "dǎ gāo ěr fū qiú", art: oval(60, 76, 58, 9, "#4caf50") +
+  { id: "golf", spoken: true, zh: "打高尔夫球", py: "dǎ gāo ěr fū qiú", art: oval(60, 76, 58, 9, "#4caf50") +
       line("M102 74V26", "#4a5568", 2.5) + shape("M102 26L82 33L102 40Z", "#e0302f") +
       kid({ head: [36, 24], hip: [32, 52], shirt: "#1aa3a3", hat: "#e0302f", arms: [[[44, 44], [50, 46]], [[40, 46], [50, 46]]], legs: [[[24, 62], [20, 72]], [[40, 62], [44, 72]]] }) +
       line("M50 45L64 70", "#6b6f76", 2.5) + line("M61 71L70 69", INK, 4) + dot(76, 69, 4.5, "#fff", `stroke="${INK}" stroke-width="1.2"`) },
-  { id: "hockey", zh: "打冰球", py: "dǎ bīng qiú", art: rect(2, 66, 116, 13, "#cdeaff", 5) +
+  { id: "hockey", spoken: true, zh: "打冰球", py: "dǎ bīng qiú", art: rect(2, 66, 116, 13, "#cdeaff", 5) +
       kid({ head: [48, 18], neck: [46, 28], hip: [40, 50], shirt: "#1d4f9c", hat: "#e0302f", sleeve: "#1d4f9c", arms: [[[56, 42], [66, 40]], [[52, 48], [72, 50]]], legs: [[[28, 58], [22, 69]], [[54, 60], [58, 69]]] }) +
       line("M15 72H31M51 72H67", "#4a5568", 3) + line("M62 34L86 70H100", "#8a5424", 4.5) + oval(110, 71, 8, 3.5, INK) },
-  { id: "soccer", zh: "踢足球", py: "tī zú qiú", art: ground("#2f9e44") +
+  { id: "soccer", spoken: true, zh: "踢足球", py: "tī zú qiú", art: ground("#2f9e44") +
       kid({ head: [40, 18], neck: [42, 28], hip: [46, 50], shirt: "#1d6fe0", arms: [[[28, 36], [18, 30]], [[58, 36], [66, 28]]], legs: [[[40, 62], [34, 73]], [[62, 58], [76, 62]]] }) +
       soccerBall(94, 60, 12) + line("M108 50L115 44M110 58H118", "#8a8f98", 2) },
-  { id: "martialarts", zh: "练武术", py: "liàn wǔ shù", art: ground("#b9894f") +
+  { id: "martialarts", spoken: true, zh: "练武术", py: "liàn wǔ shù", art: ground("#b9894f") +
       kid({ head: [38, 20], neck: [42, 30], hip: [50, 50], shirt: "#e0302f", pants: "#e0302f", sleeve: "#e0302f", arms: [[[28, 36], [16, 30]], [[52, 24], [60, 14]]], legs: [[[46, 62], [44, 73]], [[74, 40], [100, 24]]] }) +
       line("M43 46L57 43", "#f6c700", 5) + dot(16, 30, 3.5, SKIN) + dot(60, 14, 3.5, SKIN) + dot(102, 23, 4, INK) + line("M106 12L112 6M110 22H118M106 32L112 36", "#8a8f98", 2) },
-  { id: "gymnastics", zh: "练体操", py: "liàn tǐ cāo", art: line("M26 62L18 77M94 62L102 77", "#8a5424", 5) + rect(8, 58, 104, 7, "#b5752f", 3) +
+  { id: "gymnastics", spoken: true, zh: "练体操", py: "liàn tǐ cāo", art: line("M26 62L18 77M94 62L102 77", "#8a5424", 5) + rect(8, 58, 104, 7, "#b5752f", 3) +
       kid({ head: [58, 14], neck: [58, 24], hip: [58, 40], shirt: "#d6338a", pants: SKIN, arms: [[[40, 24], [26, 14]], [[76, 24], [90, 14]]], legs: [[[56, 50], [56, 57]], [[76, 44], [94, 34]]] }) },
-  { id: "bicycle", zh: "骑自行车", py: "qí zì xíng chē", art:
+  { id: "bicycle", spoken: true, zh: "骑自行车", py: "qí zì xíng chē", art:
       `<g fill="none" stroke="${INK}" stroke-width="4"><circle cx="28" cy="60" r="17"/><circle cx="92" cy="60" r="17"/></g>` +
       line("M28 60L48 42H80L60 60H28M48 42L60 60M80 42L92 60M80 42L78 32H86M44 40H54", "#e0302f", 3.5) +
       kid({ head: [60, 12], neck: [56, 22], hip: [48, 38], shirt: "#27a343", hat: "#1d6fe0", arms: [[[70, 30], [80, 33]]], legs: [[[66, 46], [60, 60]]] }) },
-  { id: "scooter", zh: "骑滑板车", py: "qí huá bǎn chē", art:
+  { id: "scooter", spoken: true, zh: "骑滑板车", py: "qí huá bǎn chē", art:
       dot(30, 70, 7, "#fff", `stroke="${INK}" stroke-width="3.5"`) + dot(94, 70, 7, "#fff", `stroke="${INK}" stroke-width="3.5"`) +
       line("M30 64H82L94 70L84 24M76 24H92", "#1d6fe0", 5) +
       kid({ head: [52, 14], hip: [50, 40], shirt: "#ff8514", hat: "#27a343", arms: [[[68, 32], [80, 25]]], legs: [[[54, 52], [58, 61]], [[40, 52], [42, 61]]] }) },
-  { id: "skiing", zh: "滑雪", py: "huá xuě", art: shape("M2 58L118 74V79H2Z", "#cdeaff") +
+  { id: "skiing", spoken: true, zh: "滑雪", py: "huá xuě", art: shape("M2 58L118 74V79H2Z", "#cdeaff") +
       line("M32 34L16 68M86 34L72 74", "#4a5568", 2.5) + line("M13 64H21M68 70H77", "#4a5568", 2.5) +
       kid({ head: [56, 18], hip: [54, 46], shirt: "#e0302f", hat: "#1d4f9c", sleeve: "#e0302f", arms: [[[40, 36], [32, 36]], [[74, 36], [84, 36]]], legs: [[[44, 54], [46, 64]], [[66, 55], [66, 67]]] }) +
       line("M18 60L96 71Q106 72 108 66", "#f08224", 4) + line("M12 66L90 77Q100 78 102 72", "#f08224", 4) },
-  { id: "snowboard", zh: "滑雪板", py: "huá xuě bǎn", art: shape("M2 56L118 76V79H2Z", "#cdeaff") +
+  { id: "snowboard", spoken: true, zh: "滑雪板", py: "huá xuě bǎn", art: shape("M2 56L118 76V79H2Z", "#cdeaff") +
       kid({ head: [58, 16], hip: [58, 44], shirt: "#8b3fc4", hat: "#e0302f", sleeve: "#8b3fc4", arms: [[[40, 34], [26, 26]], [[76, 34], [92, 32]]], legs: [[[42, 50], [40, 60]], [[76, 52], [74, 66]]] }) +
       line("M24 59L92 71", "#12a594", 11) + line("M32 60L84 69", "#ffe115", 2.5) + dot(104, 66, 3, "#8fc9f2") + dot(112, 58, 2.5, "#8fc9f2") + dot(100, 56, 2, "#8fc9f2") },
-  { id: "iceskating", zh: "滑冰", py: "huá bīng", art: rect(2, 62, 116, 17, "#bfe6ff", 6) + line("M12 74H40M70 76H108M52 68H64", "#fff", 2) +
+  { id: "iceskating", spoken: true, zh: "滑冰", py: "huá bīng", art: rect(2, 62, 116, 17, "#bfe6ff", 6) + line("M12 74H40M70 76H108M52 68H64", "#fff", 2) +
       kid({ head: [50, 14], neck: [48, 24], hip: [46, 42], shirt: "#1aa3a3", hat: "#d6338a", sleeve: "#1aa3a3", arms: [[[32, 28], [20, 22]], [[64, 30], [78, 24]]], legs: [[[56, 50], [52, 59]], [[28, 46], [14, 44]]] }) +
       shape("M45 56H58L66 63V67H45Z", "#fff", `stroke="${INK}" stroke-width="2"`) + line("M50 67V72M61 67V72M42 72H70Q76 72 76 67", "#4a5568", 3) +
       shape("M8 37L20 39L18 52L12 55L6 52Z", "#fff", `stroke="${INK}" stroke-width="2"`) + line("M4 38L2 56", "#4a5568", 3) +
       line("M96 10V26M88 18H104M90 12L102 24M102 12L90 24", "#5bb8ee", 2) },
-  { id: "rollerskating", zh: "溜冰", py: "liū bīng", art: rect(2, 72, 116, 7, "#9aa1ac", 3) +
+  { id: "rollerskating", spoken: true, zh: "溜冰", py: "liū bīng", art: rect(2, 72, 116, 7, "#9aa1ac", 3) +
       kid({ head: [56, 12], hip: [54, 38], shirt: "#ff8514", hat: "#8b3fc4", arms: [[[38, 28], [28, 36]], [[72, 28], [84, 20]]], legs: [[[40, 48], [36, 56]], [[70, 48], [74, 56]]] }) +
       shape("M28 52H41V57L50 60V65H28Z", "#e0302f") + shape("M68 52H81V57L90 60V65H68Z", "#e0302f") +
       [32, 45, 72, 85].map(x => dot(x, 68, 5.5, "#ffe115", `stroke="${INK}" stroke-width="2.5"`)).join("") +
       line("M6 46H18M4 56H16", "#8a8f98", 3) },
-  { id: "running", zh: "跑步", py: "pǎo bù", art: ground("#c8643c") +
+  { id: "running", spoken: true, zh: "跑步", py: "pǎo bù", art: ground("#c8643c") +
       kid({ head: [66, 16], neck: [62, 26], hip: [54, 46], shirt: "#1d6fe0", arms: [[[76, 38], [84, 28]], [[46, 30], [40, 42]]], legs: [[[72, 54], [74, 72]], [[40, 60], [22, 56]]] }) +
       rect(53, 32, 11, 9, "#fff", 2) + line("M8 26H28M4 38H24M12 50H30", "#8a8f98", 3) },
-  { id: "dancing", zh: "跳舞", py: "tiào wǔ", art: ground("#c9a0dc") +
+  { id: "dancing", spoken: true, zh: "跳舞", py: "tiào wǔ", art: ground("#c9a0dc") +
       kid({ head: [60, 18], hip: [60, 48], shirt: "#d6338a", pants: "#d6338a", arms: [[[44, 22], [40, 6]], [[76, 38], [90, 30]]], legs: [[[56, 62], [54, 73]], [[74, 56], [68, 66]]] }) +
       shape("M52 42L68 42L76 56L44 56Z", "#f06bb0") +
       dot(18, 42, 5, "#1d6fe0") + line("M23 42V24L32 28", "#1d6fe0", 2.5) + dot(100, 58, 5, "#f08224") + line("M105 58V40L114 44", "#f08224", 2.5) },
-  { id: "swimming", zh: "游泳", py: "yóu yǒng", art: rect(2, 44, 116, 35, "#9fd6f7", 6) +
+  { id: "swimming", spoken: true, zh: "游泳", py: "yóu yǒng", art: rect(2, 44, 116, 35, "#9fd6f7", 6) +
       line("M36 52Q42 20 66 24Q78 28 80 46", SKIN, 7) + oval(40, 56, 24, 9, SKIN) +
       dot(86, 42, 12, SKIN) + shape("M74 40Q75 28 86 28Q98 28 98 40Z", "#e0302f") + line("M80 42H94", "#14213d", 2) + dot(83, 42, 3, "#14213d") + dot(92, 42, 3, "#14213d") + line("M83 49Q87 52 91 49", INK, 1.5) +
       line("M4 58Q14 50 24 58T44 58T64 58T84 58T104 58T118 56M8 70Q18 63 28 70T48 70T68 70T88 70T112 70", "#1d6fe0", 3) },
-  { id: "climbing", zh: "攀岩", py: "pān yán", art: shape("M20 2H100L108 40L100 78H20L12 38Z", "#c3c8d0") +
+  { id: "climbing", spoken: true, zh: "攀岩", py: "pān yán", art: shape("M20 2H100L108 40L100 78H20L12 38Z", "#c3c8d0") +
       kid({ head: [56, 28], hip: [54, 52], shirt: "#27a343", hat: "#f08224", arms: [[[40, 30], [34, 14]], [[72, 28], [82, 18]]], legs: [[[36, 54], [36, 70]], [[72, 54], [76, 66]]] }) +
       `<g>${oval(34, 12, 7, 5, "#e0302f")}${oval(84, 16, 7, 5, "#1d6fe0")}${oval(36, 72, 8, 5, "#f6c700")}${oval(78, 68, 8, 5, "#8b3fc4")}${oval(92, 44, 6, 4, "#f08224")}${oval(22, 44, 6, 4, "#27a343")}</g>` }
 ];
@@ -800,12 +800,14 @@ function startQuiz() {
   mode = "quiz";
   // Words learned by sound and picture only (spoken) never appear as characters.
   const readable = theme.words.filter(w => !w.spoken);
+  // A topic learned only by sound and meaning asks only "hear it, pick the picture".
+  const kinds = readable.length >= QUESTION_KINDS.length - 1 ? QUESTION_KINDS : QUESTION_KINDS.map(() => ["sound", "picture"]);
   const needsCharacters = ([given, pick]) => given === "word" || pick === "word";
   const before = lastQuiz[themeName()] || [];
   const used = [];
   const chosen = [];
   // Questions that show characters choose first, so they always have enough words to use.
-  QUESTION_KINDS.map((kind, i) => [kind, i]).sort((x, y) => needsCharacters(y[0]) - needsCharacters(x[0])).forEach(([kind, i]) => {
+  kinds.map((kind, i) => [kind, i]).sort((x, y) => needsCharacters(y[0]) - needsCharacters(x[0])).forEach(([kind, i]) => {
     const open = (needsCharacters(kind) ? readable : theme.words).filter(w => !used.includes(w));
     // A new quiz avoids the words of the one before when it can.
     const fresh = open.filter(w => !before.includes(w.id));
@@ -815,7 +817,7 @@ function startQuiz() {
   });
   lastQuiz[themeName()] = chosen.map(w => w.id);
   questions = chosen.map((word, i) => {
-    const [given, pick] = QUESTION_KINDS[i];
+    const [given, pick] = kinds[i];
     const choices = [word];
     shuffle(pick === "word" ? readable : theme.words).forEach(other => {
       if (choices.length < 3 && other !== word && !choices.some(c => alike(c, other))) choices.push(other);
